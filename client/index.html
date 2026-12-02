@@ -467,9 +467,7 @@
     const reverbVal     = document.getElementById('reverb-val');
 
     const wsProto = location.protocol === 'https:' ? 'wss' : 'ws';
-    const signalingUrl = location.port
-      ? `${wsProto}://${location.hostname}:${location.port}`
-      : `${wsProto}://${location.hostname}`;
+    const signalingUrl = `${wsProto}://${location.hostname}/spatial/`;
     const room = location.hash.slice(1) || 'default';
 
     const spatialAudio   = new SpatialAudio();
@@ -732,7 +730,7 @@
       };
 
       client.onError = (err) => {
-        setStatus(`error: ${err.message}`, true);
+        setStatus(`error: ${err && err.message ? err.message : 'connection failed'}`, true);
         connectBtn.disabled = false;
         disconnectBtn.disabled = true;
       };
@@ -896,11 +894,14 @@
       if (count === 0) {
         lobbyStatusEl.className = 'open';
         lobbyStatusEl.textContent = "Room is empty — you'll be first";
-      } else {
+      } else if (count === 1) {
         lobbyStatusEl.className = 'waiting';
-        lobbyStatusEl.textContent = `${count} peer${count > 1 ? 's' : ''} inside — ${names.join(', ')}`;
+        lobbyStatusEl.textContent = `1/2 — ${names[0]} is waiting`;
+      } else {
+        lobbyStatusEl.className = 'full';
+        lobbyStatusEl.textContent = 'Room is full (2/2)';
       }
-      lobbyJoinBtn.disabled = false;
+      lobbyJoinBtn.disabled = count >= 2;
     }
 
     function renderRoomsList(rooms) {
@@ -911,10 +912,11 @@
       }
       listEl.innerHTML = rooms.map(r => {
         const countLabel = `${r.count} peer${r.count !== 1 ? 's' : ''}${r.names.length ? ' — ' + r.names.join(', ') : ''}`;
+        const disabled = r.count >= 2 ? 'disabled' : '';
         return `<div class="room-row">
           <span class="rr-name">${r.name}</span>
           <span class="rr-count">${countLabel}</span>
-          <button onclick="lobbyQuickJoin('${r.name}')">Join</button>
+          <button ${disabled} onclick="lobbyQuickJoin('${r.name}')">Join</button>
         </div>`;
       }).join('');
     }
