@@ -574,7 +574,9 @@
     const vizRemote      = new SpatialViz(document.getElementById('viz-remote'));
     const roomViz        = new RoomViz(document.getElementById('room-viz'));
 
+    let demoSourceAzimuth = 0;
     roomViz.onPositionChange = (az, dist) => {
+      demoSourceAzimuth = az;
       spatialAudio.setSourcePosition(az, dist);
     };
 
@@ -621,14 +623,15 @@
       for (const audio of peerAudio.values()) audio.setReverbMix(mix);
     });
 
-    // Distance slider affects all
+    // Distance slider affects all audio instances and visualisations
     distanceEl.addEventListener('input', () => {
       currentDistance = parseFloat(distanceEl.value);
       distanceVal.textContent = `${currentDistance.toFixed(1)} m`;
       vizMouse.update(mouseAzimuth, currentDistance);
       vizCamera.update(cameraAzimuth, currentDistance);
       vizRemote.update(remoteAzimuth, currentDistance);
-      spatialAudio.setSourcePosition(0, currentDistance);
+      spatialAudio.setSourcePosition(demoSourceAzimuth, currentDistance);
+      for (const slot of ['left', 'center', 'right']) applySlotAudio(slot);
     });
 
     // Initial draws
@@ -894,14 +897,14 @@
       if (count === 0) {
         lobbyStatusEl.className = 'open';
         lobbyStatusEl.textContent = "Room is empty — you'll be first";
-      } else if (count === 1) {
+      } else if (count < 3) {
         lobbyStatusEl.className = 'waiting';
-        lobbyStatusEl.textContent = `1/2 — ${names[0]} is waiting`;
+        lobbyStatusEl.textContent = `${count}/3 — ${names.join(', ')} waiting`;
       } else {
         lobbyStatusEl.className = 'full';
-        lobbyStatusEl.textContent = 'Room is full (2/2)';
+        lobbyStatusEl.textContent = 'Room is full (3/3)';
       }
-      lobbyJoinBtn.disabled = count >= 2;
+      lobbyJoinBtn.disabled = count >= 3;
     }
 
     function renderRoomsList(rooms) {
@@ -912,7 +915,7 @@
       }
       listEl.innerHTML = rooms.map(r => {
         const countLabel = `${r.count} peer${r.count !== 1 ? 's' : ''}${r.names.length ? ' — ' + r.names.join(', ') : ''}`;
-        const disabled = r.count >= 2 ? 'disabled' : '';
+        const disabled = r.count >= 3 ? 'disabled' : '';
         return `<div class="room-row">
           <span class="rr-name">${r.name}</span>
           <span class="rr-count">${countLabel}</span>
