@@ -54,13 +54,13 @@ class StimuliManager {
    * Resolves when complete.
    * @returns {Promise<{ drift_ms: number, dropped_frames: number }>}
    */
-  async playRatingScene() {
+  async playRatingScene(target = 'C') {
     this._reset();
     this._startAnimLoop();
 
     for (const utt of RATING_SCENE) {
       if (this._stopped) break;
-      this._setActive(utt.slot);
+      this._setActive(target);
       if (utt === RATING_SCENE[1]) this._triggerTurnAnimation();
       const t0 = performance.now();
       await this._playUtterance(utt.url);
@@ -235,6 +235,7 @@ class StimuliManager {
   }
 
   _setActive(slot) {
+    if (typeof displayPanel !== 'undefined') displayPanel.paint(this, slot);
     this._active  = slot;
     this._turning = false;
     if (slot) this._eng.setSlot(slot);
@@ -253,11 +254,14 @@ class StimuliManager {
   }
 
   _playUtterance(url) {
-    return new Promise(async (resolve) => {
+    if ((typeof app !== 'undefined' && app._manifest?.fixture)) {
+      url = url.replace('/assets/audio/', '/assets/speech/');
+    }
+    return new Promise(async (resolve, reject) => {
       try {
         await this._eng.playUrl(url);
       } catch (e) {
-        console.warn('[stimuli] playback error:', e);
+        console.error('[stimuli] playback error:', e); alert('Playback failed. Stop this trial and check the audio files.'); return reject(e);
       }
       resolve();
     });

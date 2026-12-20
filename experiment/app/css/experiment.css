@@ -223,3 +223,10 @@ textarea { resize: vertical; min-height: 90px; }
   #playback-area { flex-direction: row; }
   .speaker-panel { max-width: none; }
 }
+
+.hidden {display:none!important}
+.screen {justify-content:safe center;padding-top:4.5rem}
+.screen-inner {flex-shrink:0}
+details {margin-top:1rem}
+summary {cursor:pointer;color:var(--text2)}
+details button {margin-right:.5rem}

@@ -46,7 +46,7 @@ const TIMINGS_MIN = {
   DEBRIEF:     2,
 };
 
-const COMMIT = '9e8a99a+audit-local';   // updated by setup_assets.py if needed
+const COMMIT = '850ea7c+M5-local.1';   // updated by setup_assets.py if needed
 
 // ── SessionManager ─────────────────────────────────────────────────────────
 
@@ -146,6 +146,8 @@ class SessionManager {
     this._qAnswers = {};
 
     this._showScreen(this._phaseToScreen(phase));
+    const visible = document.getElementById(this._phaseToScreen(phase));
+    if (visible) visible.scrollTop = 0;
     this._broadcast({ type: 'phase_change', phase, round: this._currentRound });
 
     // Auto-advance for playback phases
@@ -183,8 +185,10 @@ class SessionManager {
     if (this._recovery) {
       this._recovery = false;
       const round = this._session.rounds[this._currentRound - 1];
-      // Restore any questionnaire answers saved before the reload
-      if (round?._pending_q) this._qAnswers = { ...round._pending_q };
+      if (round?._draft && [PHASE.SCENE_Q, PHASE.ATTRIBUTION_Q].includes(round._draft.phase)) {
+        this.goTo(round._draft.phase);
+        return;
+      }
       if (round?.rating_scene && !round.attribution) {
         this.goTo(PHASE.ATTRIBUTION);
       } else {
@@ -275,6 +279,7 @@ class SessionManager {
       timestamp: new Date().toISOString(),
       target_direction: this._currentTargetDirection(),
     };
+    delete round._draft;
     delete round._pending_q;
     this._storage.saveSession(this._session);
     this.goTo(PHASE.ATTRIBUTION);
@@ -305,6 +310,7 @@ class SessionManager {
     };
 
     delete round._pending_questions;
+    delete round._draft;
     delete round._pending_q;
     delete round._playback_dropped;
     delete round._playback_drift;
@@ -382,7 +388,7 @@ class SessionManager {
     round._scene_start = new Date().toISOString();
 
     const result = this._stimuli
-      ? await this._stimuli.playRatingScene()
+      ? await this._stimuli.playRatingScene(this._currentTargetDirection()[0])
       : { drift_ms: 0, dropped_frames: 0 };
 
     if (this._aborted) return;
@@ -431,8 +437,11 @@ class SessionManager {
   }
 
   _currentTargetDirection() {
-    // Target for the rating scene is always Centre (the C speaker)
-    return 'Centre';
+    const i = this._schedule.findIndex(e => e.code === this._session.participant_code);
+    const r = this._currentRound - 1;
+    // Rotate across the six mode permutations. The last six balance mode by period.
+    const index = i >= 18 ? r : ('ABC'.indexOf(this._session.mode_order[r]) + Math.floor(i/6)) % 3;
+    return ['Left','Centre','Right'][index];
   }
 
   // ── Private: completion ────────────────────────────────────────────────────

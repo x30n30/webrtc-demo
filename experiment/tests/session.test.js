@@ -341,3 +341,27 @@ test('setAnswer: missing answer recorded as MISSED not U in attribution', () => 
   expect(responses[5]).toBe('MISSED');
   expect(responses[0]).toBe('L');
 });
+
+test.each([18,24])('rating directions balanced within modes for %i listeners', n=>{
+ const rows=require('../data/schedule.json').participants.slice(0,n);
+ const counts={};
+ for (const row of rows) {
+   const seen=new Set();
+   for(let j=0;j<3;j++){
+     const ctx={_schedule:rows, _session:{participant_code:row.code,mode_order:row.mode_order}, _currentRound:j+1};
+     const key=SessionManager.prototype._currentTargetDirection.call(ctx);
+     seen.add(key);
+     const pair=row.mode_order[j]+key;
+     counts[pair]=(counts[pair]||0)+1;
+   }
+   expect(seen.size).toBe(3);
+ }
+ expect(Object.keys(counts)).toHaveLength(9);
+ expect(new Set(Object.values(counts))).toEqual(new Set([n/3]));
+});
+test('Skip is excluded and unsure counts as attempted',()=>{
+ const score=scoreAttribution(['MISSED','U','R'],'X',[{clip:'X',questions:[{answer:'L'},{answer:'C'},{answer:'R'}]}]);
+ expect(score.missed).toBe(1);
+ expect(score.details[0].correct_flag).toBeNull();
+ expect(score.accuracy).toBe(.5);
+});

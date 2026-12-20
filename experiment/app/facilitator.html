@@ -306,7 +306,7 @@ const fac = {
                    rs.externalisation_7pt || '',
                    `"${(rs.voice_location || '').replace(/"/g,'""')}"`,
                    rs.screen_direction || '',
-                   att.accuracy !== undefined ? att.accuracy.toFixed(3) : ''].join(','));
+                   att.accuracy != null ? att.accuracy.toFixed(3) : ''].join(','));
       }
     }
     return rows.join('\n');

@@ -1,0 +1,134 @@
+{
+  "clip_A_utt_0": {
+    "text": "Let's start with the backlog. How many story points are we carrying over?",
+    "voice": "en+f3",
+    "seconds": 4.655918367346938,
+    "sha256": "99de4fae338d2ffe3f8fd0f826955a5ace198da2b2a96e88faa5e958a05e27f2"
+  },
+  "clip_A_utt_1": {
+    "text": "About fourteen points. The database migration is blocked on the sign-off.",
+    "voice": "en-us+m3",
+    "seconds": 4.626077097505669,
+    "sha256": "a577c6a03e993841ce16654c6fa1131cba86a66beab7729f3da3f604c82d8a80"
+  },
+  "clip_A_utt_2": {
+    "text": "I can unblock that by Thursday if the credentials come through today.",
+    "voice": "en+m1",
+    "seconds": 3.985578231292517,
+    "sha256": "5bd58d1dff1083059e7d87cee0abaa294cdbbb63b65face0fa687110e466f430"
+  },
+  "clip_A_utt_3": {
+    "text": "Good. Let's target the first build by Wednesday then.",
+    "voice": "en+f3",
+    "seconds": 3.5796371882086166,
+    "sha256": "0a94af698eb623dcf3e1d47ebfa83471dd6ea74fea4799c0ebef61a9e133eba0"
+  },
+  "clip_A_utt_4": {
+    "text": "That means the API layer needs to be done by Tuesday evening at the latest.",
+    "voice": "en-us+m3",
+    "seconds": 4.360181405895692,
+    "sha256": "d18cb22a6dc7cc158cd8bca2aa78c1de8b5a4beba80dd0b12aad9cf1db8f24b6"
+  },
+  "clip_A_utt_5": {
+    "text": "I'll prioritise it. Can someone review the endpoint spec before tomorrow?",
+    "voice": "en+m1",
+    "seconds": 4.640997732426304,
+    "sha256": "6f1e8010e6ea3d6c9a0f48b8f3fe355cb6695e694b10f1041888f183916e16ce"
+  },
+  "clip_B_utt_0": {
+    "text": "The participant dropout rate was higher than expected \u2014 twelve out of forty.",
+    "voice": "en-us+m3",
+    "seconds": 4.828072562358277,
+    "sha256": "047a37401d5dd2408ccca06dda68ec320611e6cc8dc562be2252b736298026fd"
+  },
+  "clip_B_utt_1": {
+    "text": "Mostly in the first condition, right? The one with the longest exposure.",
+    "voice": "en+f3",
+    "seconds": 4.768798185941043,
+    "sha256": "2f9775d1e4a163943734d672154ef40d3b30ba8057d931c355ae564a90ef96c1"
+  },
+  "clip_B_utt_2": {
+    "text": "Yes. We should report it in the limitations section and consider rebalancing.",
+    "voice": "en+m1",
+    "seconds": 5.161814058956916,
+    "sha256": "a34e732ede4467920ae89ace3af4e296e536c23cef0fadcaae7ef48172841aff"
+  },
+  "clip_B_utt_3": {
+    "text": "I'd rather address it with a sensitivity analysis before the submission.",
+    "voice": "en-us+m3",
+    "seconds": 4.00281179138322,
+    "sha256": "4827440cb096035feb28f689c3f917a8cda2111efd88f113b25b35f34de86617"
+  },
+  "clip_B_utt_4": {
+    "text": "The deadline is the fourteenth so we have about ten days if we start today.",
+    "voice": "en+f3",
+    "seconds": 4.56344671201814,
+    "sha256": "ad5c1ab28adcd5e3b0a606ca4d6586c623a7ddacddaaee41562fcebc12253076"
+  },
+  "clip_B_utt_5": {
+    "text": "I can run the sensitivity models. I just need the cleaned data set.",
+    "voice": "en+m1",
+    "seconds": 4.573650793650794,
+    "sha256": "b168f39d359b17c542f6382066fc3ac01275d06f9d3bcd0b92c86e489f95211f"
+  },
+  "clip_C_utt_0": {
+    "text": "The press kit needs to go out by noon on Friday regardless of what else happens.",
+    "voice": "en+m1",
+    "seconds": 4.923990929705216,
+    "sha256": "5891a75a5dfaf659a0a233f0c4deba3d4958092a2d79208acd4bece13e540498"
+  },
+  "clip_C_utt_1": {
+    "text": "Design finished the banner assets last night, so that part is ready.",
+    "voice": "en+f3",
+    "seconds": 4.149705215419501,
+    "sha256": "00d6538f6260c2f11f19c4551bf4e1bd3b847d2d439837e2d8b0c43f06e9dfd1"
+  },
+  "clip_C_utt_2": {
+    "text": "Legal still hasn't cleared the tagline. That's our only blocker right now.",
+    "voice": "en-us+m3",
+    "seconds": 4.744353741496599,
+    "sha256": "55b9d186728bb8a4da381e34f9002c9918fb31f1a97e411e1560800db5d7cd3d"
+  },
+  "clip_C_utt_3": {
+    "text": "If legal isn't done by Wednesday I'll escalate directly to the head of brand.",
+    "voice": "en+m1",
+    "seconds": 4.358321995464853,
+    "sha256": "d51d84c036c08eebdfc0bec2bd78cee76bdc0f8578d98f9620257e6087c5ae4d"
+  },
+  "clip_C_utt_4": {
+    "text": "The social assets are also done. We're only waiting on that one line.",
+    "voice": "en+f3",
+    "seconds": 4.552562358276644,
+    "sha256": "dd9534c78ecbcc1bb44e315eae228e9c6f5adee2080cdefd21e8f2914d41b202"
+  },
+  "clip_C_utt_5": {
+    "text": "I'll follow up with legal this afternoon and report back by end of day.",
+    "voice": "en-us+m3",
+    "seconds": 4.203265306122449,
+    "sha256": "53b4e565c9ce40cfa4c504f493ba4bf45ed7fb8cd247e4cc9d140369dd1271a2"
+  },
+  "practice_scene_utt_0": {
+    "text": "This is a practice round. Listen to the speakers and check that the volume is comfortable.",
+    "voice": "en-us+m3",
+    "seconds": 5.4472108843537415,
+    "sha256": "4f1ebeb76f45a739e146cbd59a663df3002e4726915b96f7c03374a342a4164c"
+  },
+  "practice_scene_utt_1": {
+    "text": "You can take a break whenever you need one. Your answers during practice will not be recorded.",
+    "voice": "en+f3",
+    "seconds": 5.745260770975056,
+    "sha256": "ad9fa93258a5325049cca5949547ef084b8d3ea24051f564a202b5c83703d5c9"
+  },
+  "scene_rating_utt_0": {
+    "text": "On Saturday morning the first train leaves the station at eight. The next one departs about thirty minutes later.",
+    "voice": "en+f3",
+    "seconds": 7.120770975056689,
+    "sha256": "dfba3abf621439ff12f0eb136462571c29b52aec06bdd03ed5a5ec5108a42ec2"
+  },
+  "scene_rating_utt_1": {
+    "text": "Please turn your head gently to one side while I keep talking. The train stops at three stations before it reaches the coast.",
+    "voice": "en+f3",
+    "seconds": 7.927619047619047,
+    "sha256": "aeb792f8d058fd2ce31340e99d573249495af47ae7c746392abc7e17f392a6de"
+  }
+}

@@ -418,6 +418,7 @@
 <script src="js/spatial-audio.js"></script>
 <script src="js/camera-head-tracker.js"></script>
 <script src="js/audio-engine.js"></script>
+<script src="js/displays.js"></script>
 <script src="js/stimuli.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/analysis.js"></script>
@@ -463,6 +464,21 @@ const app = {
   _qTimer:   null,  // tracks response time per attribution question
 
   async init() {
+    displayPanel.install();
+    const cache = e => {
+      const session = this.session;
+      if (!session || !['SCENE_Q','ATTRIBUTION_Q'].includes(session._phase)) return;
+      const scene = session._phase === 'SCENE_Q';
+      const box = document.querySelector(scene ? '#screen-scene-q' : '#screen-attribution-q');
+      if (!box.contains(e.target)) return;
+      const choices = Object.fromEntries([...box.querySelectorAll('input:checked')].map(r=>[r.name,r.value]));
+      session._currentRoundObj()._draft = {phase:session._phase, choices,
+        detail:scene ? document.getElementById('somewhere-else-text').value : '',
+        times:scene ? {} : {...this._qResponseTimes}};
+      saveSession(session._session);
+    };
+    document.addEventListener('change',cache);
+    document.getElementById('somewhere-else-text').addEventListener('input',cache);
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
       if (e.shiftKey && e.key === 'F') this._toggleFacPanel();
@@ -518,6 +534,9 @@ const app = {
       document.getElementById('fixture-banner').classList.remove('hidden');
     }
 
+    if (!this._manifest.fixture && !this._manifest.ir.frozen) {
+      alert('Select and freeze a pilot response before study use.');return;
+    }
     // Create AudioEngine for the session (mode is configured per round)
     // We start with a temporary engine for equipment checks
     this._eng = new AudioEngine({ mode: 'A', wetGain: 0.05 });
@@ -544,7 +563,7 @@ const app = {
         location.reload();
         return;
       }
-      this.session._currentRound = partial.rounds.filter(r => r.rating_scene).length;
+      this.session._currentRound = partial.rounds.filter(r => r.rating_scene || r._draft).length;
       this.session._recovery = partial.rounds.length > 0;
       partial.tracking.interruptions.push({ts:new Date().toISOString(),phase:'RELOAD'});
     }
@@ -592,7 +611,9 @@ const app = {
     const video = document.getElementById('webcam-video');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      if(this.session._aborted){stream.getTracks().forEach(t=>t.stop());return;}
       video.srcObject = stream;
+      document.getElementById('webcam-video-cal').srcObject=stream;
 
       this._tracker = new CameraHeadTracker({ FaceMeshClass: typeof FaceMesh !== 'undefined' ? FaceMesh : null });
       this.session._tracker = this._tracker;
@@ -686,7 +707,7 @@ const app = {
     const qs = round._pending_questions || [];
 
     for (let i = 0; i < qs.length; i++) {
-      this.session.setAnswer(`q_${i}`, answers[`q_${i}`] || 'U');
+      this.session.setAnswer(`q_${i}`, answers[`q_${i}`] ?? 'MISSED');
       this.session.setAnswer(`rt_${i}`, this._qResponseTimes ? this._qResponseTimes[i] : 0);
     }
 
@@ -790,8 +811,8 @@ const app = {
       tile.innerHTML = `
         <div class="q-text">${i + 1}. ${q.q}</div>
         <div class="attr-q-choices">
-          ${['Left', 'Centre', 'Right', 'Not sure'].map((opt, j) => {
-            const val = ['L', 'C', 'R', 'U'][j];
+          ${['Left', 'Centre', 'Right', 'Not sure', 'Skip'].map((opt, j) => {
+            const val = ['L', 'C', 'R', 'U', 'MISSED'][j];
             return `<input type="radio" name="q_${i}" id="q${i}_${val}" value="${val}">
                     <label for="q${i}_${val}">${opt}</label>`;
           }).join('')}
@@ -900,7 +921,7 @@ SessionManager.prototype.goTo = async function(phase, ...args) {
   if (phase === 'ATTRIBUTION_Q') {
     const round = this._currentRoundObj();
     const qs = round._pending_questions || [];
-    setTimeout(() => app._buildAttributionQuestions(qs), 50);
+    app._buildAttributionQuestions(qs);
   }
   if (phase === 'COMPLETE') {
     const el = document.getElementById('complete-session-id');
@@ -936,7 +957,25 @@ SessionManager.prototype.goTo = async function(phase, ...args) {
     const st = new StimuliManager(app._eng, canvases, app._scripts || []);
     this._stimuli = st;
   }
-  return _origGoTo.call(this, phase, ...args);
+  const result = _origGoTo.call(this, phase, ...args);
+  if (phase === 'SCENE_Q' || phase === 'ATTRIBUTION_Q') {
+    const d = this._currentRoundObj()._draft;
+    if (d?.phase === phase) {
+      for (const [name,val] of Object.entries(d.choices)) {
+        const input = [...document.getElementsByName(name)].find(x=>x.value===val);
+        if(input){input.checked=true;input.closest('.choice-opt')?.classList.add('selected');}
+      }
+      if(phase==='SCENE_Q'){
+        document.getElementById('somewhere-else-text').value=d.detail;
+        document.getElementById('somewhere-else-extra').classList.toggle('hidden',d.choices.voice_location!=='Somewhere else');
+        app._checkSceneQComplete();
+      } else {
+        app._qResponseTimes={...d.times};
+        app._checkAttributionQComplete(this._currentRoundObj()._pending_questions.length);
+      }
+    }
+  }
+  return result;
 };
 
 // Start app

@@ -3,7 +3,7 @@
   "created": "2026-12-20",
   "fixture": true,
   "fixture_note": "DEVELOPMENT FIXTURES \u2014 Replace with consented recordings before main sessions",
-  "commit": "a8e1a8e",
+  "commit": "850ea7c+M5-local.1",
   "ir": {
     "selected": "ir_40ms.wav",
     "hash_sha256": "96dc2f307d90d86f2ca3955914bbfb2f6f2066d59ce0af1528a49fd678dfb138",
@@ -38,9 +38,9 @@
     ]
   },
   "voices": {
-    "L": "fixture_voice_low",
-    "C": "fixture_voice_mid",
-    "R": "fixture_voice_high"
+    "L": "en-us+m3",
+    "C": "en+f3",
+    "R": "en+m1"
   },
   "replacement_guide": {
     "step_1": "Record each clip with three speakers at L/C/R positions; total ~60s per clip.",
@@ -80,6 +80,7 @@
       "practice_scene_utt_1.wav",
       "scene_rating_utt_0.wav",
       "scene_rating_utt_1.wav"
-    ]
+    ],
+    "speech_metadata": "app/assets/speech/speech.json"
   }
 }

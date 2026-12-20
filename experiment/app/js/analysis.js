@@ -29,6 +29,10 @@ function scoreAttribution(responses, clip, scripts) {
     const r = responses[i];
     const a = answers[i];
     const hit = r === a;
+    if (r === 'MISSED') {
+      details.push({q_index:i,response:r,correct:a,correct_flag:null});
+      continue;
+    }
     if (hit) correct++;
     if (a in perSpeaker) {
       perSpeaker[a].n++;
@@ -39,7 +43,8 @@ function scoreAttribution(responses, clip, scripts) {
   return {
     correct,
     total: answers.length,
-    accuracy: correct / answers.length,
+    accuracy: responses.some(r=>r!=='MISSED') ? correct / responses.filter(r=>r!=='MISSED').length : null,
+    missed: responses.filter(r=>r==='MISSED').length,
     per_speaker: perSpeaker,
     details,
   };
@@ -326,13 +331,13 @@ function exportCSV(sessions) {
         rat.av_alignment, rat.stability_turning,
         rat.ease_following, rat.discomfort,
         rat.usefulness, rat.willingness,
-        att.accuracy !== undefined ? +att.accuracy.toFixed(3) : '',
+        att.accuracy != null ? +att.accuracy.toFixed(3) : '',
         att.dropped_frames || 0,
         att.tracking_active ? 1 : 0,
         att.playback_drift_ms || 0,
         ...[0, 1, 2, 3, 4, 5].flatMap(i => [
           qs[i] ? qs[i].response : '',
-          qs[i] ? (qs[i].correct_flag ? 1 : 0) : '',
+          qs[i]?.correct_flag != null ? (qs[i].correct_flag ? 1 : 0) : '',
         ]),
         rtMean,
       ];
