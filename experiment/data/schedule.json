@@ -1,0 +1,559 @@
+{
+  "schema_version": "1.0",
+  "n_participants": 24,
+  "fixture": true,
+  "participants": [
+    {
+      "participant": 1,
+      "code": "P01",
+      "mode_order": "ABC",
+      "clip_order": "ABC",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "A",
+          "clip": "A"
+        },
+        {
+          "round": 2,
+          "mode": "B",
+          "clip": "B"
+        },
+        {
+          "round": 3,
+          "mode": "C",
+          "clip": "C"
+        }
+      ]
+    },
+    {
+      "participant": 2,
+      "code": "P02",
+      "mode_order": "ACB",
+      "clip_order": "ABC",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "A",
+          "clip": "A"
+        },
+        {
+          "round": 2,
+          "mode": "C",
+          "clip": "B"
+        },
+        {
+          "round": 3,
+          "mode": "B",
+          "clip": "C"
+        }
+      ]
+    },
+    {
+      "participant": 3,
+      "code": "P03",
+      "mode_order": "BAC",
+      "clip_order": "ABC",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "B",
+          "clip": "A"
+        },
+        {
+          "round": 2,
+          "mode": "A",
+          "clip": "B"
+        },
+        {
+          "round": 3,
+          "mode": "C",
+          "clip": "C"
+        }
+      ]
+    },
+    {
+      "participant": 4,
+      "code": "P04",
+      "mode_order": "BCA",
+      "clip_order": "ABC",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "B",
+          "clip": "A"
+        },
+        {
+          "round": 2,
+          "mode": "C",
+          "clip": "B"
+        },
+        {
+          "round": 3,
+          "mode": "A",
+          "clip": "C"
+        }
+      ]
+    },
+    {
+      "participant": 5,
+      "code": "P05",
+      "mode_order": "CAB",
+      "clip_order": "ABC",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "C",
+          "clip": "A"
+        },
+        {
+          "round": 2,
+          "mode": "A",
+          "clip": "B"
+        },
+        {
+          "round": 3,
+          "mode": "B",
+          "clip": "C"
+        }
+      ]
+    },
+    {
+      "participant": 6,
+      "code": "P06",
+      "mode_order": "CBA",
+      "clip_order": "ABC",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "C",
+          "clip": "A"
+        },
+        {
+          "round": 2,
+          "mode": "B",
+          "clip": "B"
+        },
+        {
+          "round": 3,
+          "mode": "A",
+          "clip": "C"
+        }
+      ]
+    },
+    {
+      "participant": 7,
+      "code": "P07",
+      "mode_order": "ABC",
+      "clip_order": "BCA",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "A",
+          "clip": "B"
+        },
+        {
+          "round": 2,
+          "mode": "B",
+          "clip": "C"
+        },
+        {
+          "round": 3,
+          "mode": "C",
+          "clip": "A"
+        }
+      ]
+    },
+    {
+      "participant": 8,
+      "code": "P08",
+      "mode_order": "ACB",
+      "clip_order": "BCA",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "A",
+          "clip": "B"
+        },
+        {
+          "round": 2,
+          "mode": "C",
+          "clip": "C"
+        },
+        {
+          "round": 3,
+          "mode": "B",
+          "clip": "A"
+        }
+      ]
+    },
+    {
+      "participant": 9,
+      "code": "P09",
+      "mode_order": "BAC",
+      "clip_order": "BCA",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "B",
+          "clip": "B"
+        },
+        {
+          "round": 2,
+          "mode": "A",
+          "clip": "C"
+        },
+        {
+          "round": 3,
+          "mode": "C",
+          "clip": "A"
+        }
+      ]
+    },
+    {
+      "participant": 10,
+      "code": "P10",
+      "mode_order": "BCA",
+      "clip_order": "BCA",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "B",
+          "clip": "B"
+        },
+        {
+          "round": 2,
+          "mode": "C",
+          "clip": "C"
+        },
+        {
+          "round": 3,
+          "mode": "A",
+          "clip": "A"
+        }
+      ]
+    },
+    {
+      "participant": 11,
+      "code": "P11",
+      "mode_order": "CAB",
+      "clip_order": "BCA",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "C",
+          "clip": "B"
+        },
+        {
+          "round": 2,
+          "mode": "A",
+          "clip": "C"
+        },
+        {
+          "round": 3,
+          "mode": "B",
+          "clip": "A"
+        }
+      ]
+    },
+    {
+      "participant": 12,
+      "code": "P12",
+      "mode_order": "CBA",
+      "clip_order": "BCA",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "C",
+          "clip": "B"
+        },
+        {
+          "round": 2,
+          "mode": "B",
+          "clip": "C"
+        },
+        {
+          "round": 3,
+          "mode": "A",
+          "clip": "A"
+        }
+      ]
+    },
+    {
+      "participant": 13,
+      "code": "P13",
+      "mode_order": "ABC",
+      "clip_order": "CAB",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "A",
+          "clip": "C"
+        },
+        {
+          "round": 2,
+          "mode": "B",
+          "clip": "A"
+        },
+        {
+          "round": 3,
+          "mode": "C",
+          "clip": "B"
+        }
+      ]
+    },
+    {
+      "participant": 14,
+      "code": "P14",
+      "mode_order": "ACB",
+      "clip_order": "CAB",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "A",
+          "clip": "C"
+        },
+        {
+          "round": 2,
+          "mode": "C",
+          "clip": "A"
+        },
+        {
+          "round": 3,
+          "mode": "B",
+          "clip": "B"
+        }
+      ]
+    },
+    {
+      "participant": 15,
+      "code": "P15",
+      "mode_order": "BAC",
+      "clip_order": "CAB",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "B",
+          "clip": "C"
+        },
+        {
+          "round": 2,
+          "mode": "A",
+          "clip": "A"
+        },
+        {
+          "round": 3,
+          "mode": "C",
+          "clip": "B"
+        }
+      ]
+    },
+    {
+      "participant": 16,
+      "code": "P16",
+      "mode_order": "BCA",
+      "clip_order": "CAB",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "B",
+          "clip": "C"
+        },
+        {
+          "round": 2,
+          "mode": "C",
+          "clip": "A"
+        },
+        {
+          "round": 3,
+          "mode": "A",
+          "clip": "B"
+        }
+      ]
+    },
+    {
+      "participant": 17,
+      "code": "P17",
+      "mode_order": "CAB",
+      "clip_order": "CAB",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "C",
+          "clip": "C"
+        },
+        {
+          "round": 2,
+          "mode": "A",
+          "clip": "A"
+        },
+        {
+          "round": 3,
+          "mode": "B",
+          "clip": "B"
+        }
+      ]
+    },
+    {
+      "participant": 18,
+      "code": "P18",
+      "mode_order": "CBA",
+      "clip_order": "CAB",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "C",
+          "clip": "C"
+        },
+        {
+          "round": 2,
+          "mode": "B",
+          "clip": "A"
+        },
+        {
+          "round": 3,
+          "mode": "A",
+          "clip": "B"
+        }
+      ]
+    },
+    {
+      "participant": 19,
+      "code": "P19",
+      "mode_order": "ABC",
+      "clip_order": "ABC",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "A",
+          "clip": "A"
+        },
+        {
+          "round": 2,
+          "mode": "B",
+          "clip": "B"
+        },
+        {
+          "round": 3,
+          "mode": "C",
+          "clip": "C"
+        }
+      ]
+    },
+    {
+      "participant": 20,
+      "code": "P20",
+      "mode_order": "ACB",
+      "clip_order": "ABC",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "A",
+          "clip": "A"
+        },
+        {
+          "round": 2,
+          "mode": "C",
+          "clip": "B"
+        },
+        {
+          "round": 3,
+          "mode": "B",
+          "clip": "C"
+        }
+      ]
+    },
+    {
+      "participant": 21,
+      "code": "P21",
+      "mode_order": "BAC",
+      "clip_order": "ABC",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "B",
+          "clip": "A"
+        },
+        {
+          "round": 2,
+          "mode": "A",
+          "clip": "B"
+        },
+        {
+          "round": 3,
+          "mode": "C",
+          "clip": "C"
+        }
+      ]
+    },
+    {
+      "participant": 22,
+      "code": "P22",
+      "mode_order": "BCA",
+      "clip_order": "ABC",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "B",
+          "clip": "A"
+        },
+        {
+          "round": 2,
+          "mode": "C",
+          "clip": "B"
+        },
+        {
+          "round": 3,
+          "mode": "A",
+          "clip": "C"
+        }
+      ]
+    },
+    {
+      "participant": 23,
+      "code": "P23",
+      "mode_order": "CAB",
+      "clip_order": "ABC",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "C",
+          "clip": "A"
+        },
+        {
+          "round": 2,
+          "mode": "A",
+          "clip": "B"
+        },
+        {
+          "round": 3,
+          "mode": "B",
+          "clip": "C"
+        }
+      ]
+    },
+    {
+      "participant": 24,
+      "code": "P24",
+      "mode_order": "CBA",
+      "clip_order": "ABC",
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "C",
+          "clip": "A"
+        },
+        {
+          "round": 2,
+          "mode": "B",
+          "clip": "B"
+        },
+        {
+          "round": 3,
+          "mode": "A",
+          "clip": "C"
+        }
+      ]
+    }
+  ]
+}

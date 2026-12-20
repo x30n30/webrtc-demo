@@ -1,0 +1,221 @@
+[
+  {
+    "clip": "A",
+    "topic": "Sprint planning",
+    "speakers": {
+      "L": "Alex",
+      "C": "Sam",
+      "R": "Jordan"
+    },
+    "utterances": [
+      {
+        "t_start": 5,
+        "t_end": 11,
+        "speaker": "C",
+        "text": "Let's start with the backlog. How many story points are we carrying over?"
+      },
+      {
+        "t_start": 13,
+        "t_end": 19,
+        "speaker": "L",
+        "text": "About fourteen points. The database migration is blocked on the sign-off."
+      },
+      {
+        "t_start": 21,
+        "t_end": 28,
+        "speaker": "R",
+        "text": "I can unblock that by Thursday if the credentials come through today."
+      },
+      {
+        "t_start": 30,
+        "t_end": 36,
+        "speaker": "C",
+        "text": "Good. Let's target the first build by Wednesday then."
+      },
+      {
+        "t_start": 38,
+        "t_end": 44,
+        "speaker": "L",
+        "text": "That means the API layer needs to be done by Tuesday evening at the latest."
+      },
+      {
+        "t_start": 46,
+        "t_end": 53,
+        "speaker": "R",
+        "text": "I'll prioritise it. Can someone review the endpoint spec before tomorrow?"
+      }
+    ],
+    "questions": [
+      {
+        "q": "Who mentioned the database migration?",
+        "answer": "L"
+      },
+      {
+        "q": "Who proposed the first build date?",
+        "answer": "C"
+      },
+      {
+        "q": "Who offered to unblock the sign-off?",
+        "answer": "R"
+      },
+      {
+        "q": "Who mentioned fourteen story points?",
+        "answer": "L"
+      },
+      {
+        "q": "Who asked for a review of the endpoint spec?",
+        "answer": "R"
+      },
+      {
+        "q": "Who said 'Let's start with the backlog'?",
+        "answer": "C"
+      }
+    ]
+  },
+  {
+    "clip": "B",
+    "topic": "Research analysis",
+    "speakers": {
+      "L": "Morgan",
+      "C": "Taylor",
+      "R": "Drew"
+    },
+    "utterances": [
+      {
+        "t_start": 4,
+        "t_end": 10,
+        "speaker": "L",
+        "text": "The participant dropout rate was higher than expected \u2014 twelve out of forty."
+      },
+      {
+        "t_start": 12,
+        "t_end": 18,
+        "speaker": "C",
+        "text": "Mostly in the first condition, right? The one with the longest exposure."
+      },
+      {
+        "t_start": 20,
+        "t_end": 27,
+        "speaker": "R",
+        "text": "Yes. We should report it in the limitations section and consider rebalancing."
+      },
+      {
+        "t_start": 29,
+        "t_end": 35,
+        "speaker": "L",
+        "text": "I'd rather address it with a sensitivity analysis before the submission."
+      },
+      {
+        "t_start": 37,
+        "t_end": 44,
+        "speaker": "C",
+        "text": "The deadline is the fourteenth so we have about ten days if we start today."
+      },
+      {
+        "t_start": 46,
+        "t_end": 53,
+        "speaker": "R",
+        "text": "I can run the sensitivity models. I just need the cleaned data set."
+      }
+    ],
+    "questions": [
+      {
+        "q": "Who mentioned twelve dropouts?",
+        "answer": "L"
+      },
+      {
+        "q": "Who said the deadline is the fourteenth?",
+        "answer": "C"
+      },
+      {
+        "q": "Who offered to run the sensitivity models?",
+        "answer": "R"
+      },
+      {
+        "q": "Who suggested a sensitivity analysis before submission?",
+        "answer": "L"
+      },
+      {
+        "q": "Who said 'mostly in the first condition'?",
+        "answer": "C"
+      },
+      {
+        "q": "Who said we need the cleaned data set?",
+        "answer": "R"
+      }
+    ]
+  },
+  {
+    "clip": "C",
+    "topic": "Product launch",
+    "speakers": {
+      "L": "Reese",
+      "C": "Casey",
+      "R": "Quinn"
+    },
+    "utterances": [
+      {
+        "t_start": 3,
+        "t_end": 9,
+        "speaker": "R",
+        "text": "The press kit needs to go out by noon on Friday regardless of what else happens."
+      },
+      {
+        "t_start": 11,
+        "t_end": 18,
+        "speaker": "C",
+        "text": "Design finished the banner assets last night, so that part is ready."
+      },
+      {
+        "t_start": 20,
+        "t_end": 26,
+        "speaker": "L",
+        "text": "Legal still hasn't cleared the tagline. That's our only blocker right now."
+      },
+      {
+        "t_start": 28,
+        "t_end": 35,
+        "speaker": "R",
+        "text": "If legal isn't done by Wednesday I'll escalate directly to the head of brand."
+      },
+      {
+        "t_start": 37,
+        "t_end": 43,
+        "speaker": "C",
+        "text": "The social assets are also done. We're only waiting on that one line."
+      },
+      {
+        "t_start": 45,
+        "t_end": 52,
+        "speaker": "L",
+        "text": "I'll follow up with legal this afternoon and report back by end of day."
+      }
+    ],
+    "questions": [
+      {
+        "q": "Who said the press kit goes out Friday?",
+        "answer": "R"
+      },
+      {
+        "q": "Who said legal hasn't cleared the tagline?",
+        "answer": "L"
+      },
+      {
+        "q": "Who mentioned the banner assets were ready?",
+        "answer": "C"
+      },
+      {
+        "q": "Who will escalate if legal is not done by Wednesday?",
+        "answer": "R"
+      },
+      {
+        "q": "Who said the social assets are done?",
+        "answer": "C"
+      },
+      {
+        "q": "Who will follow up with legal this afternoon?",
+        "answer": "L"
+      }
+    ]
+  }
+]

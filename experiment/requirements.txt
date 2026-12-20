@@ -1,0 +1,9 @@
+# Experiment server — Python 3.11+
+# No third-party packages required for the loopback HTTP server.
+# pyttsx3 is only needed to regenerate TTS fixtures (optional).
+
+# Optional — TTS fixture generation
+pyttsx3>=2.90
+
+# Optional — synthetic audio fixture generation
+numpy>=1.26

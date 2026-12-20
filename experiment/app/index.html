@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spatial Audio Experiment</title>
+<link rel="stylesheet" href="css/experiment.css">
+</head>
+<body>
+
+<!-- ── Top bar ──────────────────────────────────────────────────────────── -->
+<div id="top-bar">
+  <span id="study-title">Spatial Audio Study</span>
+  <span id="round-indicator" class="hidden"></span>
+  <span id="tracking-badge" class="badge badge-orange hidden">Tracking off</span>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     SCREENS
+════════════════════════════════════════════════════════════════════════ -->
+
+<!-- WELCOME ─────────────────────────────────────────────────────────────── -->
+<div id="screen-welcome" class="screen">
+  <div class="screen-inner">
+    <h1>Spatial Audio<br>Experiment</h1>
+    <p class="lead">AAU Semester 3 · Spatial Audio for Online Meetings</p>
+    <p id="fixture-banner" class="fixture-notice hidden">
+      DEVELOPMENT FIXTURE — Not a human participant session
+    </p>
+    <div class="form-group">
+      <label for="p-code">Participant code</label>
+      <input type="text" id="p-code" placeholder="e.g. P01" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="recovery-notice" class="fixture-notice hidden">
+      A partial session was found for this participant.
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="app.recoverSession()">Resume</button>
+        <button class="btn btn-ghost"   onclick="app.discardSession()">Discard &amp; restart</button>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-start" onclick="app.onStartClicked()">Start session</button>
+    </div>
+    <p style="margin-top:1.5rem;font-size:0.8rem;color:#666">
+      Facilitator view: <a href="facilitator.html" target="_blank" style="color:var(--accent)">facilitator.html</a>
+      &nbsp;·&nbsp; Press Shift+F to toggle facilitator panel
+    </p>
+  </div>
+</div>
+
+<!-- CONSENT ─────────────────────────────────────────────────────────────── -->
+<div id="screen-consent" class="screen hidden">
+  <div class="screen-inner">
+    <h2>Participant consent</h2>
+    <p class="lead">Please read the following information carefully before agreeing to participate.</p>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:1.2rem;margin-bottom:1.5rem;max-height:280px;overflow-y:auto;font-size:0.9rem;color:var(--text2)">
+      <p><strong>Purpose:</strong> This study investigates whether head-tracked spatial audio improves the perception of speaker location in a simulated video-meeting scenario.</p>
+      <p><strong>What you will do:</strong> You will listen to short spoken conversations through headphones while a webcam tracks your head position. After each section you will answer questions about what you heard. The session takes approximately 30 minutes.</p>
+      <p><strong>Webcam use:</strong> Your webcam is used only to measure head orientation in real time. No video is recorded, stored, or transmitted.</p>
+      <p><strong>Your rights:</strong> Participation is voluntary. You may withdraw at any time without giving a reason. Your data will be anonymised before any analysis or reporting.</p>
+      <p><strong>Contact:</strong> If you have questions please contact the researcher before continuing.</p>
+    </div>
+    <div class="form-group">
+      <label>
+        <input type="checkbox" id="consent-understood">
+        I have read and understood the information above.
+      </label>
+    </div>
+    <div class="form-group">
+      <label>
+        <input type="checkbox" id="consent-voluntary">
+        I agree to participate voluntarily and understand I may withdraw at any time.
+      </label>
+    </div>
+    <div class="form-group">
+      <label>
+        <input type="checkbox" id="consent-webcam">
+        I agree to webcam use for head-tracking only (no video recording or transmission).
+      </label>
+    </div>
+    <div class="form-group">
+      <label for="consent-name">Printed name (optional)</label>
+      <input type="text" id="consent-name" placeholder="Your name">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-consent" onclick="app.onConsent()" disabled>
+        I consent — continue
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- EQUIPMENT ───────────────────────────────────────────────────────────── -->
+<div id="screen-equipment" class="screen hidden">
+  <div class="screen-inner">
+    <h2>Equipment check</h2>
+    <p class="lead">Put on your headphones and set a comfortable volume.</p>
+
+    <h3>Headphone orientation</h3>
+    <p>Press each button to hear a tone. The left button should sound in your left ear.</p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="app.playHeadphoneCheck('left')">Play left ear</button>
+      <button class="btn btn-ghost" onclick="app.playHeadphoneCheck('right')">Play right ear</button>
+    </div>
+    <div class="form-group" style="margin-top:1.5rem">
+      <label>
+        <input type="checkbox" id="eq-headphones-ok">
+        My headphones are on correctly and the left/right tones matched.
+      </label>
+    </div>
+
+    <h3 style="margin-top:1rem">Volume</h3>
+    <p>Adjust your system volume so the tones above are clearly audible but not uncomfortably loud.</p>
+    <div class="form-group">
+      <label>
+        <input type="checkbox" id="eq-volume-ok">
+        The volume is comfortable.
+      </label>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-eq-ok" onclick="app.session.onEquipmentOk()" disabled>
+        Equipment is ready — continue
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- WEBCAM ──────────────────────────────────────────────────────────────── -->
+<div id="screen-webcam" class="screen hidden">
+  <div class="screen-inner" style="text-align:center">
+    <h2>Webcam setup</h2>
+    <p class="lead">We need to track your head position during the listening test.</p>
+    <p>No video is recorded. Only the angle of your head is used.</p>
+    <div id="webcam-wrap">
+      <video id="webcam-video" autoplay muted playsinline></video>
+    </div>
+    <div id="tracking-status" class="track-warn">Waiting for camera permission…</div>
+    <div class="btn-row" style="justify-content:center;margin-top:1.5rem">
+      <button class="btn btn-primary" id="btn-webcam-ok" onclick="app.session.onWebcamReady()" disabled>
+        Camera is working — continue
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CALIBRATION ─────────────────────────────────────────────────────────── -->
+<div id="screen-calibration" class="screen hidden">
+  <div class="screen-inner" style="text-align:center">
+    <h2>Calibration</h2>
+    <p class="lead">Sit comfortably at your normal viewing distance and look straight ahead.</p>
+    <p>When you are ready, press <strong>Calibrate</strong>. Hold still for one second.</p>
+    <div id="webcam-wrap" style="margin:1rem auto">
+      <video id="webcam-video-cal" autoplay muted playsinline style="width:240px;height:180px;border-radius:8px;transform:scaleX(-1)"></video>
+    </div>
+    <div id="cal-status" class="track-warn">Not calibrated</div>
+    <div class="btn-row" style="justify-content:center;margin-top:1.5rem">
+      <button class="btn btn-primary" onclick="app.calibrate()">Calibrate</button>
+      <button class="btn btn-success" id="btn-cal-ok" onclick="app.session.onCalibrated()" disabled>
+        Continue to practice
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- PRACTICE ────────────────────────────────────────────────────────────── -->
+<div id="screen-practice" class="screen hidden">
+  <div class="screen-inner">
+    <h2>Practice round</h2>
+    <p class="lead">Before the main experiment, you will hear a short practice conversation.</p>
+    <ul style="color:var(--text2);padding-left:1.2rem;margin-bottom:1.2rem">
+      <li>Three people are speaking. Each appears on a different screen.</li>
+      <li>Your task: identify <em>which screen</em> each speaker came from.</li>
+      <li>Answers from this practice round are <strong>not recorded</strong>.</li>
+      <li>Keep your head roughly facing forward during playback.</li>
+    </ul>
+    <p>When you are ready, press <strong>Start practice</strong>.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="app.startPractice()">Start practice</button>
+    </div>
+    <div id="practice-done" class="hidden" style="margin-top:1.5rem">
+      <p class="lead">Practice complete.</p>
+      <div class="btn-row">
+        <button class="btn btn-success" onclick="app.session.onPracticeComplete()">Begin the experiment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRE_ROUND ───────────────────────────────────────────────────────────── -->
+<div id="screen-pre-round" class="screen hidden">
+  <div class="screen-inner" style="text-align:center">
+    <h2 id="pre-round-title">Get ready</h2>
+    <p class="lead" id="pre-round-desc">The next section is about to begin.</p>
+    <p id="pre-round-instructions">
+      You will first hear a short scene. Then you will listen to a conversation
+      and answer six questions about who said what.
+    </p>
+    <div class="btn-row" style="justify-content:center;margin-top:2rem">
+      <button class="btn btn-primary" onclick="app.session.onPreRoundReady()">I am ready</button>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYBACK ────────────────────────────────────────────────────────────── -->
+<div id="screen-playback" class="screen hidden" style="flex-direction:column;padding-top:4rem">
+  <div id="playback-label" style="text-align:center;color:var(--text2);font-size:0.9rem;margin-bottom:1rem"></div>
+  <div id="playback-area">
+    <div class="speaker-panel" id="panel-L">
+      <canvas id="canvas-L" width="240" height="240"></canvas>
+    </div>
+    <div class="speaker-panel" id="panel-C">
+      <canvas id="canvas-C" width="240" height="240"></canvas>
+    </div>
+    <div class="speaker-panel" id="panel-R">
+      <canvas id="canvas-R" width="240" height="240"></canvas>
+    </div>
+  </div>
+  <div class="progress-bar-wrap" style="max-width:720px;margin:1.5rem auto 0">
+    <div class="progress-bar-fill" id="playback-progress" style="width:0%"></div>
+  </div>
+  <p style="text-align:center;color:var(--text2);font-size:0.85rem;margin-top:0.5rem">
+    Please listen carefully. The playback will advance automatically.
+  </p>
+</div>
+
+<!-- SCENE QUESTIONNAIRE ─────────────────────────────────────────────────── -->
+<div id="screen-scene-q" class="screen hidden" style="padding-top:4rem;overflow-y:auto">
+  <div class="screen-inner" style="max-width:720px">
+    <h2>About the voice you just heard</h2>
+    <p style="color:var(--text2)">The questions below are about the central voice in the scene.
+       Answer based on what you experienced, not what you expected.</p>
+
+    <!-- Externalisation 7-pt -->
+    <div class="likert" id="q-ext">
+      <label>The voice sounded as if it came from <strong>outside</strong> my head.</label>
+      <div class="likert-track">
+        <span class="anchor">Strongly disagree<br>(inside)</span>
+        <div class="likert-btns" id="likert-ext"></div>
+        <span class="anchor">Strongly agree<br>(outside)</span>
+      </div>
+    </div>
+
+    <!-- Voice location -->
+    <div class="choice-group">
+      <h3>Where did you perceive the speaker to be located?</h3>
+      <p style="font-size:0.9rem;color:var(--text2)">
+        Think about where the voice sounded as if it came from, even if the image suggested a different place.
+      </p>
+      <div class="choice-opts" id="voice-location-opts"></div>
+      <div id="somewhere-else-extra" class="form-group hidden" style="margin-top:0.5rem">
+        <label for="somewhere-else-text">Please describe where:</label>
+        <input type="text" id="somewhere-else-text" placeholder="e.g. above, to the side…">
+      </div>
+    </div>
+
+    <!-- Screen direction -->
+    <div class="choice-group">
+      <h3>Which screen did the voice seem to come from?</h3>
+      <div class="choice-opts" id="screen-dir-opts"></div>
+    </div>
+
+    <!-- 6 × 7-pt rating items -->
+    <div id="rating-items"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-scene-q-ok" onclick="app.submitSceneQ()" disabled>
+        Next — listening task
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ATTRIBUTION QUESTIONNAIRE ───────────────────────────────────────────── -->
+<div id="screen-attribution-q" class="screen hidden" style="padding-top:4rem;overflow-y:auto">
+  <div class="screen-inner" style="max-width:720px">
+    <h2>Who said it?</h2>
+    <p style="color:var(--text2)">
+      For each statement below, identify which screen it came from.
+      Choose <strong>Not sure</strong> if you are genuinely uncertain.
+    </p>
+    <div id="attr-q-list"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-attr-q-ok" onclick="app.submitAttributionQ()" disabled>
+        Submit answers
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- BREAK ───────────────────────────────────────────────────────────────── -->
+<div id="screen-break" class="screen hidden">
+  <div class="screen-inner" style="text-align:center">
+    <h2>Short break</h2>
+    <p class="lead" id="break-msg">You have completed <span id="break-round-count"></span> of 3 sections.</p>
+    <p>Take a moment to rest. Continue when you are ready.</p>
+    <div class="btn-row" style="justify-content:center;margin-top:2rem">
+      <button class="btn btn-primary" onclick="app.session.onBreakReady()">Continue to next section</button>
+    </div>
+  </div>
+</div>
+
+<!-- PREFERENCE ──────────────────────────────────────────────────────────── -->
+<div id="screen-preference" class="screen hidden" style="padding-top:4rem;overflow-y:auto">
+  <div class="screen-inner">
+    <h2>Your preferences</h2>
+    <p style="color:var(--text2)">You have now completed all three listening sections.</p>
+
+    <div class="choice-group">
+      <h3>Which section did you find most natural or pleasant to listen to?</h3>
+      <div class="choice-opts" id="pref-round-opts">
+        <label class="choice-opt"><input type="radio" name="pref-round" value="1"> <span>Section 1</span></label>
+        <label class="choice-opt"><input type="radio" name="pref-round" value="2"> <span>Section 2</span></label>
+        <label class="choice-opt"><input type="radio" name="pref-round" value="3"> <span>Section 3</span></label>
+        <label class="choice-opt"><input type="radio" name="pref-round" value="none"> <span>No preference</span></label>
+        <label class="choice-opt"><input type="radio" name="pref-round" value="none-acceptable"> <span>None were acceptable</span></label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="pref-reasons">Optional — what made your chosen section preferable?</label>
+      <textarea id="pref-reasons" placeholder="Your comments…"></textarea>
+    </div>
+
+    <div class="choice-group">
+      <h3>Would knowing your head position was tracked change your willingness to use spatial audio in a video-meeting application?</h3>
+      <div class="choice-opts" id="pref-webcam-opts">
+        <label class="choice-opt"><input type="radio" name="pref-webcam" value="yes"> <span>Yes — I would be more willing</span></label>
+        <label class="choice-opt"><input type="radio" name="pref-webcam" value="no"> <span>No — it would not change my view</span></label>
+        <label class="choice-opt"><input type="radio" name="pref-webcam" value="less"> <span>I would be less willing</span></label>
+        <label class="choice-opt"><input type="radio" name="pref-webcam" value="unsure"> <span>Unsure</span></label>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-pref-ok" onclick="app.submitPreference()" disabled>
+        Submit and continue to debrief
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- DEBRIEF ─────────────────────────────────────────────────────────────── -->
+<div id="screen-debrief" class="screen hidden">
+  <div class="screen-inner">
+    <h2>Thank you</h2>
+    <p class="lead">Your participation is complete.</p>
+    <div style="background:var(--bg3);border-radius:8px;padding:1.2rem;margin:1rem 0;font-size:0.9rem;color:var(--text2)">
+      <p><strong>What this study was about:</strong>
+        You listened to three different audio conditions: standard mono audio, spatialised audio (using HRTF processing), and spatialised audio with added room reverberation. The order was randomised between participants.</p>
+      <p><strong>Why head tracking?</strong>
+        By measuring the angle of your head, the audio system can keep sounds in a fixed position in space — so a voice stays at the screen even when you turn your head.</p>
+      <p>Your responses will help us understand whether this kind of processing improves the experience of remote meetings.</p>
+    </div>
+    <p>Your data has been saved. The facilitator will now conclude the session.</p>
+    <div class="btn-row">
+      <button class="btn btn-success" onclick="app.session.onDebrief()">Finish</button>
+    </div>
+  </div>
+</div>
+
+<!-- COMPLETE ────────────────────────────────────────────────────────────── -->
+<div id="screen-complete" class="screen hidden">
+  <div class="screen-inner" style="text-align:center">
+    <h2>Session complete</h2>
+    <p class="lead">All data has been saved.</p>
+    <p id="complete-session-id" style="font-size:0.8rem;color:var(--text2)"></p>
+    <div class="btn-row" style="justify-content:center;margin-top:1.5rem">
+      <button class="btn btn-ghost" onclick="location.reload()">Start a new session</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSED ──────────────────────────────────────────────────────────────── -->
+<div id="screen-paused" class="screen hidden">
+  <div class="screen-inner" style="text-align:center">
+    <h2>Session paused</h2>
+    <p>The session is on hold. The facilitator will resume when ready.</p>
+  </div>
+</div>
+
+<!-- ABORTED ─────────────────────────────────────────────────────────────── -->
+<div id="screen-aborted" class="screen hidden">
+  <div class="screen-inner" style="text-align:center">
+    <h2>Session ended</h2>
+    <p>This session has been stopped. Partial data has been saved.</p>
+    <div class="btn-row" style="justify-content:center;margin-top:1.5rem">
+      <button class="btn btn-ghost" onclick="location.reload()">Return to start</button>
+    </div>
+  </div>
+</div>
+
+<!-- FACILITATOR PANEL (Shift+F to toggle) ───────────────────────────────── -->
+<div id="fac-panel" class="hidden">
+  <h3>Facilitator</h3>
+  <div id="fac-status">No active session</div>
+  <div class="fac-row">
+    <button class="btn btn-warn btn-ghost" style="font-size:0.8rem"
+            onclick="app.session && app.session.pause()">Pause</button>
+    <button class="btn btn-success" style="font-size:0.8rem"
+            onclick="app.session && app.session.resume()">Resume</button>
+    <button class="btn btn-warn" style="font-size:0.8rem"
+            onclick="app.confirmAbort()">Abort</button>
+  </div>
+  <div class="fac-row" style="margin-top:0.5rem">
+    <button class="btn btn-ghost" style="font-size:0.8rem"
+            onclick="app.exportData()">Export CSV</button>
+    <button class="btn btn-ghost" style="font-size:0.8rem"
+            onclick="app.showAnalysis()">Analysis</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     SCRIPTS — load production JS then app logic
+════════════════════════════════════════════════════════════════════════ -->
+<script src="js/landmark-to-yaw.js"></script>
+<script src="js/spatial-audio.js"></script>
+<script src="js/camera-head-tracker.js"></script>
+<script src="js/audio-engine.js"></script>
+<script src="js/stimuli.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/session.js"></script>
+
+<script>
+// ── App bootstrap ──────────────────────────────────────────────────────────
+'use strict';
+
+const RATING_ITEMS_CFG = [
+  { key: 'av_alignment',       label: 'The voice seemed to come from the person on the screen.',
+    lo: 'Strongly disagree', hi: 'Strongly agree' },
+  { key: 'stability_turning',  label: 'The voice stayed in the same place when I turned my head.',
+    lo: 'Strongly disagree', hi: 'Strongly agree' },
+  { key: 'ease_following',     label: 'It was easy to follow who was speaking.',
+    lo: 'Strongly disagree', hi: 'Strongly agree' },
+  { key: 'discomfort',         label: 'Listening was uncomfortable or caused auditory fatigue.',
+    lo: 'No discomfort', hi: 'Very uncomfortable' },
+  { key: 'usefulness',         label: 'This kind of audio would be useful for video meetings.',
+    lo: 'Strongly disagree', hi: 'Strongly agree' },
+  { key: 'willingness',        label: 'I would choose to enable this feature in a meeting application.',
+    lo: 'Strongly disagree', hi: 'Strongly agree' },
+];
+
+const VOICE_LOCATION_OPTS = [
+  'Inside my head',
+  'At the surface of my head',
+  'Between myself and the monitor',
+  'At the monitor',
+  'Behind the monitor',
+  'Somewhere else',
+  'Unable to determine',
+];
+const SCREEN_DIR_OPTS = ['Left', 'Centre', 'Right', 'Elsewhere', 'Unsure'];
+
+const app = {
+  session:  null,
+  _eng:     null,
+  _stimuli: null,
+  _tracker: null,
+  _scripts: null,
+  _manifest: null,
+  _qTimer:   null,  // tracks response time per attribution question
+
+  async init() {
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.shiftKey && e.key === 'F') this._toggleFacPanel();
+    });
+
+    // Build Likert & choice widgets
+    this._buildLikert('likert-ext', 'ext');
+    this._buildRatingItems();
+    this._buildChoiceOpts('voice-location-opts', VOICE_LOCATION_OPTS, 'voice_location', (v) => {
+      document.getElementById('somewhere-else-extra')
+              .classList.toggle('hidden', v !== 'Somewhere else');
+      this._checkSceneQComplete();
+    });
+    this._buildChoiceOpts('screen-dir-opts', SCREEN_DIR_OPTS, 'screen_direction', () => {
+      this._checkSceneQComplete();
+    });
+
+    // Consent checkboxes
+    ['consent-understood', 'consent-voluntary', 'consent-webcam'].forEach(id => {
+      document.getElementById(id).addEventListener('change', this._checkConsent.bind(this));
+    });
+
+    // Equipment checkboxes
+    ['eq-headphones-ok', 'eq-volume-ok'].forEach(id => {
+      document.getElementById(id).addEventListener('change', this._checkEquipment.bind(this));
+    });
+
+    // Preference radios
+    document.querySelectorAll('input[name=pref-round], input[name=pref-webcam]')
+            .forEach(el => el.addEventListener('change', this._checkPreference.bind(this)));
+
+    // Check for crash recovery
+    const meta = loadSessionMeta();
+    if (meta) {
+      document.getElementById('recovery-notice').classList.remove('hidden');
+    }
+  },
+
+  async onStartClicked() {
+    const code = document.getElementById('p-code').value.trim();
+    if (!code) { alert('Please enter a participant code.'); return; }
+
+    // Load data files
+    if (!this._manifest) {
+      const [mRes, sRes] = await Promise.all([
+        fetch('/data/manifest.json'), fetch('/data/scripts.json')
+      ]);
+      this._manifest = await mRes.json();
+      this._scripts  = await sRes.json();
+    }
+    if (this._manifest.fixture) {
+      document.getElementById('fixture-banner').classList.remove('hidden');
+    }
+
+    // Create AudioEngine for the session (mode is configured per round)
+    // We start with a temporary engine for equipment checks
+    this._eng = new AudioEngine({ mode: 'A', wetGain: 0.05 });
+    await this._eng.init();
+
+    // Create SessionManager
+    this.session = new SessionManager({
+      audioEngine:    this._eng,
+      stimuliManager: null,   // set after canvases are ready
+      tracker:        null,
+      storage:        { saveSession, loadPartialSession, loadSessionMeta,
+                        clearSession, flushToServer, saveConsent, listExports },
+      analysis:       { scoreAttribution },
+    });
+    await this.session.loadData();
+    this.session.startSession(code);
+
+    // Update facilitator status
+    this._updateFacStatus();
+    setInterval(() => this._updateFacStatus(), 2000);
+
+    this.session.goTo('CONSENT');
+  },
+
+  async recoverSession() {
+    const partial = loadPartialSession();
+    if (!partial) return;
+    alert('Recovery: session resumed from last saved state.\n\n' +
+          'The session will start from the beginning of the current phase.');
+    document.getElementById('p-code').value = partial.participant_code || '';
+    document.getElementById('recovery-notice').classList.add('hidden');
+  },
+
+  discardSession() {
+    clearSession();
+    document.getElementById('recovery-notice').classList.add('hidden');
+  },
+
+  onConsent() {
+    const name = document.getElementById('consent-name').value;
+    this.session.onConsentSigned({ name, timestamp: new Date().toISOString() });
+  },
+
+  async playHeadphoneCheck(side) {
+    if (!this._eng) return;
+    try { await this._eng.playUrl(`/assets/audio/headphone_check_${side}.wav`); }
+    catch (e) { console.warn('HP check failed', e); }
+  },
+
+  async startWebcam() {
+    const video = document.getElementById('webcam-video');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      video.srcObject = stream;
+
+      this._tracker = new CameraHeadTracker({ FaceMeshClass: typeof FaceMesh !== 'undefined' ? FaceMesh : null });
+      this._tracker.onHeadAngle = (az) => {
+        // Convert azimuth back to yaw for the engine
+        const yaw = ((az - 360) % 360 + 360) % 360;
+        if (this.session) this.session.onTrackingFrame(yaw > 180 ? yaw - 360 : yaw);
+        const badge = document.getElementById('tracking-badge');
+        if (badge) {
+          badge.textContent = `Yaw: ${(yaw > 180 ? yaw - 360 : yaw).toFixed(0)}°`;
+          badge.className = 'badge badge-green';
+          badge.classList.remove('hidden');
+        }
+      };
+      await this._tracker.start(video);
+
+      document.getElementById('tracking-status').textContent = 'Tracking active';
+      document.getElementById('tracking-status').className = 'track-ok';
+      document.getElementById('btn-webcam-ok').disabled = false;
+
+    } catch (e) {
+      const status = document.getElementById('tracking-status');
+      if (status) {
+        status.textContent = `Camera unavailable: ${e.message}. Tracking disabled.`;
+        status.className = 'track-warn';
+      }
+      document.getElementById('btn-webcam-ok').disabled = false;
+      console.warn('[webcam]', e);
+    }
+  },
+
+  calibrate() {
+    const calBtn = document.getElementById('btn-cal-ok');
+    if (this._tracker && this._tracker.calibrate()) {
+      document.getElementById('cal-status').textContent = 'Calibrated';
+      document.getElementById('cal-status').className = 'track-ok';
+      calBtn.disabled = false;
+    } else {
+      document.getElementById('cal-status').textContent =
+        'No face detected — look at the camera and try again.';
+      document.getElementById('cal-status').className = 'track-warn';
+    }
+  },
+
+  async startPractice() {
+    // Practice uses Mode A (simplest) with clip A
+    const pEng = new AudioEngine({ mode: 'A' });
+    await pEng.init();
+    const canvases = {
+      L: document.getElementById('canvas-L'),
+      C: document.getElementById('canvas-C'),
+      R: document.getElementById('canvas-R'),
+    };
+    const pStimuli = new StimuliManager(pEng, canvases, this._scripts);
+    document.getElementById('screen-pre-round').classList.add('hidden');
+    document.getElementById('screen-playback').classList.remove('hidden');
+    document.getElementById('playback-label').textContent = 'Practice — answers not recorded';
+    await pStimuli.playClip('A');
+    await pEng.close();
+    document.getElementById('screen-playback').classList.add('hidden');
+    document.getElementById('screen-practice').classList.remove('hidden');
+    document.getElementById('practice-done').classList.remove('hidden');
+  },
+
+  submitSceneQ() {
+    const answers = this._collectQAnswers();
+    if (!this._validateSceneQ(answers)) return;
+
+    const extra = document.getElementById('somewhere-else-text').value.trim();
+    if (answers.voice_location === 'Somewhere else' && extra)
+      answers.voice_location_detail = extra;
+
+    // Map answers into session
+    this.session.setAnswer('externalisation_7pt', parseInt(answers.ext, 10));
+    this.session.setAnswer('voice_location',   answers.voice_location);
+    this.session.setAnswer('screen_direction', answers.screen_direction);
+    for (const item of RATING_ITEMS_CFG) {
+      this.session.setAnswer(`ratings.${item.key}`, parseInt(answers[item.key], 10));
+    }
+    this.session._qAnswers.ratings = {};
+    for (const item of RATING_ITEMS_CFG) {
+      this.session._qAnswers.ratings[item.key] = parseInt(answers[item.key], 10);
+    }
+    this.session.submitSceneQuestionnaire();
+  },
+
+  submitAttributionQ() {
+    const answers = this._collectQAnswers();
+    const round = this.session._currentRoundObj();
+    const qs = round._pending_questions || [];
+
+    for (let i = 0; i < qs.length; i++) {
+      this.session.setAnswer(`q_${i}`, answers[`q_${i}`] || 'U');
+      this.session.setAnswer(`rt_${i}`, this._qResponseTimes ? this._qResponseTimes[i] : 0);
+    }
+
+    this.session.submitAttributionQuestionnaire();
+  },
+
+  submitPreference() {
+    const pref = {
+      by_round: document.querySelector('input[name=pref-round]:checked')?.value,
+      reasons: document.getElementById('pref-reasons').value.trim(),
+      webcam_willingness: document.querySelector('input[name=pref-webcam]:checked')?.value,
+    };
+    this.session.onPreferenceSubmit(pref);
+  },
+
+  exportData() {
+    if (!this.session || !this.session._session) return;
+    const csv = exportCSV([this.session._session]);
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `session_${this.session._session.participant_code}.csv`;
+    a.click();
+  },
+
+  confirmAbort() {
+    if (confirm('Abort this session? Partial data will be saved.')) {
+      this.session && this.session.abort('facilitator');
+    }
+  },
+
+  showAnalysis() {
+    if (!this.session || !this.session._session) return;
+    const result = fullAnalysis([this.session._session], this._scripts);
+    alert(JSON.stringify(result, null, 2));
+  },
+
+  // ── Internal helpers ────────────────────────────────────────────────────
+
+  _buildLikert(containerId, key) {
+    const c = document.getElementById(containerId);
+    if (!c) return;
+    for (let v = 1; v <= 7; v++) {
+      const inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = key; inp.id = `${key}_${v}`; inp.value = v;
+      inp.addEventListener('change', () => this._checkSceneQComplete());
+      const lbl = document.createElement('label');
+      lbl.setAttribute('for', `${key}_${v}`); lbl.textContent = v;
+      c.appendChild(inp); c.appendChild(lbl);
+    }
+  },
+
+  _buildRatingItems() {
+    const container = document.getElementById('rating-items');
+    if (!container) return;
+    for (const item of RATING_ITEMS_CFG) {
+      const wrap = document.createElement('div');
+      wrap.className = 'likert';
+      wrap.innerHTML = `
+        <label>${item.label}</label>
+        <div class="likert-track">
+          <span class="anchor">${item.lo}</span>
+          <div class="likert-btns" id="likert-${item.key}"></div>
+          <span class="anchor">${item.hi}</span>
+        </div>`;
+      container.appendChild(wrap);
+      this._buildLikert(`likert-${item.key}`, item.key);
+    }
+  },
+
+  _buildChoiceOpts(containerId, options, name, onChange) {
+    const c = document.getElementById(containerId);
+    if (!c) return;
+    for (const opt of options) {
+      const label = document.createElement('label');
+      label.className = 'choice-opt';
+      const inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = name; inp.value = opt;
+      inp.addEventListener('change', (e) => {
+        document.querySelectorAll(`input[name="${name}"]`).forEach(el => {
+          el.closest('.choice-opt').classList.toggle('selected', el.checked);
+        });
+        if (onChange) onChange(e.target.value);
+      });
+      const span = document.createElement('span');
+      span.textContent = opt;
+      label.appendChild(inp); label.appendChild(span);
+      c.appendChild(label);
+    }
+  },
+
+  _buildAttributionQuestions(questions) {
+    const c = document.getElementById('attr-q-list');
+    if (!c) return;
+    c.innerHTML = '';
+    this._qResponseTimes = {};
+    const qStart = Date.now();
+    questions.forEach((q, i) => {
+      const tile = document.createElement('div');
+      tile.className = 'attr-q-tile';
+      tile.innerHTML = `
+        <div class="q-text">${i + 1}. ${q.q}</div>
+        <div class="attr-q-choices">
+          ${['Left', 'Centre', 'Right', 'Not sure'].map((opt, j) => {
+            const val = ['L', 'C', 'R', 'U'][j];
+            return `<input type="radio" name="q_${i}" id="q${i}_${val}" value="${val}">
+                    <label for="q${i}_${val}">${opt}</label>`;
+          }).join('')}
+        </div>`;
+      tile.querySelectorAll('input[type=radio]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          this._qResponseTimes[i] = Date.now() - qStart;
+          this._checkAttributionQComplete(questions.length);
+        });
+      });
+      c.appendChild(tile);
+    });
+  },
+
+  _checkConsent() {
+    const all = ['consent-understood', 'consent-voluntary', 'consent-webcam']
+                  .every(id => document.getElementById(id).checked);
+    document.getElementById('btn-consent').disabled = !all;
+  },
+
+  _checkEquipment() {
+    const all = ['eq-headphones-ok', 'eq-volume-ok']
+                  .every(id => document.getElementById(id).checked);
+    document.getElementById('btn-eq-ok').disabled = !all;
+  },
+
+  _checkPreference() {
+    const pref   = !!document.querySelector('input[name=pref-round]:checked');
+    const webcam = !!document.querySelector('input[name=pref-webcam]:checked');
+    document.getElementById('btn-pref-ok').disabled = !(pref && webcam);
+  },
+
+  _checkSceneQComplete() {
+    const ext = !!document.querySelector('input[name="ext"]:checked');
+    const loc = !!document.querySelector(`input[name="voice_location"]:checked`);
+    const dir = !!document.querySelector(`input[name="screen_direction"]:checked`);
+    const ratings = RATING_ITEMS_CFG.every(item =>
+      !!document.querySelector(`input[name="${item.key}"]:checked`));
+    document.getElementById('btn-scene-q-ok').disabled = !(ext && loc && dir && ratings);
+  },
+
+  _checkAttributionQComplete(total) {
+    let answered = 0;
+    for (let i = 0; i < total; i++) {
+      if (document.querySelector(`input[name="q_${i}"]:checked`)) answered++;
+    }
+    document.getElementById('btn-attr-q-ok').disabled = (answered < total);
+  },
+
+  _collectQAnswers() {
+    const answers = {};
+    document.querySelectorAll('input[type=radio]:checked').forEach(el => {
+      answers[el.name] = el.value;
+    });
+    document.querySelectorAll('input[type=range]').forEach(el => {
+      answers[el.name] = el.value;
+    });
+    return answers;
+  },
+
+  _validateSceneQ(answers) {
+    const required = ['ext', 'voice_location', 'screen_direction',
+                      ...RATING_ITEMS_CFG.map(i => i.key)];
+    for (const k of required) {
+      if (!answers[k]) { alert(`Please answer all questions.`); return false; }
+    }
+    return true;
+  },
+
+  _toggleFacPanel() {
+    document.getElementById('fac-panel').classList.toggle('hidden');
+  },
+
+  _updateFacStatus() {
+    const el = document.getElementById('fac-status');
+    if (!el) return;
+    if (this.session && this.session.sessionInfo) {
+      const info = this.session.sessionInfo;
+      el.textContent =
+        `P: ${info.participant_code} | Phase: ${info.phase} | ` +
+        `Round ${info.round}/3 | Frames: ${info.tracking_frames} ` +
+        `| Dropped: ${info.dropped_frames}`;
+    } else {
+      el.textContent = 'No active session';
+    }
+  },
+};
+
+// ── Hooks into SessionManager for screen-specific setup ───────────────────
+
+// Intercept phase transitions to do per-screen setup
+const _origGoTo = SessionManager.prototype.goTo;
+SessionManager.prototype.goTo = async function(phase, ...args) {
+  // Per-phase setup before transition
+  if (phase === 'WEBCAM') {
+    setTimeout(() => app.startWebcam(), 100);
+  }
+  if (phase === 'ATTRIBUTION_Q') {
+    const round = this._currentRoundObj();
+    const qs = round._pending_questions || [];
+    setTimeout(() => app._buildAttributionQuestions(qs), 50);
+  }
+  if (phase === 'COMPLETE') {
+    const el = document.getElementById('complete-session-id');
+    if (el && this._session) el.textContent = `Session ID: ${this._session.session_id}`;
+  }
+  if (phase === 'BREAK') {
+    const el = document.getElementById('break-round-count');
+    if (el) el.textContent = this._currentRound;
+  }
+  if (phase === 'PRE_ROUND') {
+    const next = this._currentRound + 1;
+    const title = document.getElementById('pre-round-title');
+    if (title) title.textContent = next <= 3 ? `Section ${next} of 3` : 'Get ready';
+  }
+  if (phase === 'SCENE' || phase === 'ATTRIBUTION') {
+    const lbl = document.getElementById('playback-label');
+    if (lbl) lbl.textContent =
+      phase === 'SCENE' ? 'Listening — rate the voice experience'
+                        : 'Listening — remember who said what';
+    // Wire stimuli manager to current engine
+    const canvases = {
+      L: document.getElementById('canvas-L'),
+      C: document.getElementById('canvas-C'),
+      R: document.getElementById('canvas-R'),
+    };
+    // Create a fresh engine per round with correct mode
+    const mode = this._session.mode_order[this._currentRound > 0 ? this._currentRound - 1 : 0];
+    if (app._eng) await app._eng.close();
+    app._eng = new AudioEngine({ mode: mode || 'A', wetGain: this._manifest ? (this._manifest.ir.wet_gain || 0.05) : 0.05 });
+    await app._eng.init();
+    this._eng = app._eng;
+    const st = new StimuliManager(app._eng, canvases, app._scripts || []);
+    this._stimuli = st;
+  }
+  return _origGoTo.call(this, phase, ...args);
+};
+
+// Start app
+window.addEventListener('DOMContentLoaded', () => app.init());
+</script>
+
+</body>
+</html>

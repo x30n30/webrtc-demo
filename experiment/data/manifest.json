@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "created": "2026-12-20",
+  "fixture": true,
+  "fixture_note": "DEVELOPMENT FIXTURES \u2014 Replace with consented recordings before main sessions",
+  "commit": "a8e1a8e",
+  "ir": {
+    "selected": "ir_40ms.wav",
+    "hash_sha256": "96dc2f307d90d86f2ca3955914bbfb2f6f2066d59ce0af1528a49fd678dfb138",
+    "wet_gain": 0.05,
+    "frozen": false,
+    "note": "Hash and frozen flag must be set before main sessions begin"
+  },
+  "answer_keys": {
+    "A": [
+      "L",
+      "C",
+      "R",
+      "L",
+      "R",
+      "C"
+    ],
+    "B": [
+      "L",
+      "C",
+      "R",
+      "L",
+      "C",
+      "R"
+    ],
+    "C": [
+      "R",
+      "L",
+      "C",
+      "R",
+      "C",
+      "L"
+    ]
+  },
+  "voices": {
+    "L": "fixture_voice_low",
+    "C": "fixture_voice_mid",
+    "R": "fixture_voice_high"
+  },
+  "replacement_guide": {
+    "step_1": "Record each clip with three speakers at L/C/R positions; total ~60s per clip.",
+    "step_2": "Name utterance files: clip_A_utt_0.wav .. clip_A_utt_5.wav (and likewise B, C).",
+    "step_3": "Name the rating scene: scene_rating_utt_0.wav .. scene_rating_utt_1.wav",
+    "step_4": "Set fixture=false and update voices to voice names from recordings.",
+    "step_5": "Re-verify answer_keys against recorded script.",
+    "step_6": "Compute SHA-256 of ir_40ms.wav (or replacement IR) and store in ir.hash_sha256.",
+    "step_7": "Set ir.frozen=true and ir.wet_gain to pilot-verified value before main sessions.",
+    "note": "No code changes are needed \u2014 the app reads all settings from this file."
+  },
+  "audio_fixtures": {
+    "generated": true,
+    "label": "[FIXTURE]",
+    "files": [
+      "clip_A_utt_0.wav",
+      "clip_A_utt_1.wav",
+      "clip_A_utt_2.wav",
+      "clip_A_utt_3.wav",
+      "clip_A_utt_4.wav",
+      "clip_A_utt_5.wav",
+      "clip_B_utt_0.wav",
+      "clip_B_utt_1.wav",
+      "clip_B_utt_2.wav",
+      "clip_B_utt_3.wav",
+      "clip_B_utt_4.wav",
+      "clip_B_utt_5.wav",
+      "clip_C_utt_0.wav",
+      "clip_C_utt_1.wav",
+      "clip_C_utt_2.wav",
+      "clip_C_utt_3.wav",
+      "clip_C_utt_4.wav",
+      "clip_C_utt_5.wav",
+      "headphone_check_left.wav",
+      "headphone_check_right.wav",
+      "scene_rating_utt_0.wav",
+      "scene_rating_utt_1.wav"
+    ]
+  }
+}

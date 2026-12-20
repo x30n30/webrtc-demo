@@ -1,0 +1,24 @@
+{
+  "name": "experiment-tests",
+  "version": "1.0.0",
+  "description": "Unit and E2E tests for the offline experiment platform",
+  "scripts": {
+    "test:unit": "jest --testPathIgnorePatterns=e2e.test.js --json --outputFile=unit_results.json",
+    "test:e2e": "playwright test e2e.test.js",
+    "test": "npm run test:unit"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/*.test.js"
+    ],
+    "testPathIgnorePatterns": [
+      "e2e.test.js",
+      "node_modules"
+    ]
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "jest": "^29.7.0"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "participant_code": "VERIFY_TEST",
+  "session_id": "verify-1797738087701",
+  "is_fixture": true,
+  "commit": "a8e1a8e",
+  "mode_order": "BAC",
+  "clip_order": "BCA",
+  "ir_hash": "testhash",
+  "ir_wet": 0.05,
+  "rounds": [
+    {
+      "round": 1,
+      "mode": "B",
+      "clip": "B",
+      "rating_scene": {
+        "externalisation_7pt": 5,
+        "voice_location": "At the monitor",
+        "screen_direction": "Centre",
+        "target_direction": "Centre"
+      },
+      "attribution": {
+        "accuracy": 0.667,
+        "tracking_active": true,
+        "dropped_frames": 0,
+        "playback_drift_ms": 12,
+        "questions": []
+      }
+    }
+  ],
+  "preference": {
+    "by_round": "1",
+    "webcam_willingness": "yes"
+  },
+  "completion_state": "complete"
+}

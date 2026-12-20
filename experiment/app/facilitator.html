@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facilitator Dashboard</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d1a;--bg2:#15152a;--bg3:#1e1e35;
+  --accent:#4a90d9;--green:#4aaa6f;--warn:#c47a3a;--red:#c04040;
+  --text:#e8e8f0;--text2:#9898b8;--border:#2a2a4a;
+  --font:'Segoe UI',system-ui,sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;padding:1.5rem}
+h1{color:var(--accent);font-size:1.3rem;margin-bottom:1rem}
+h3{font-size:1rem;color:var(--text2);margin-bottom:0.5rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1rem}
+.card.wide{grid-column:1/-1}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:0.45rem 1rem;
+  border:none;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:600}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-warn{background:var(--warn);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text2)}
+.btn-row{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem}
+.stat{font-size:1.4rem;font-weight:700;color:var(--accent)}
+.label{font-size:0.75rem;color:var(--text2);margin-top:0.2rem}
+.phase-pill{display:inline-block;padding:0.2rem 0.6rem;border-radius:12px;
+  font-weight:600;font-size:0.8rem;background:var(--bg3);color:var(--accent)}
+.log{background:var(--bg3);border:1px solid var(--border);border-radius:6px;
+  padding:0.75rem;max-height:200px;overflow-y:auto;font-family:monospace;font-size:0.8rem;
+  color:var(--text2)}
+.log-entry{padding:0.1rem 0;border-bottom:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:0.82rem}
+th{text-align:left;padding:0.4rem 0.6rem;color:var(--text2);border-bottom:1px solid var(--border)}
+td{padding:0.4rem 0.6rem;border-bottom:1px solid var(--border22)}
+input[type=number],input[type=range]{background:var(--bg3);border:1px solid var(--border);
+  border-radius:4px;color:var(--text);padding:0.3rem 0.5rem;width:100%}
+select{background:var(--bg3);border:1px solid var(--border);border-radius:4px;
+  color:var(--text);padding:0.3rem 0.5rem;width:100%}
+.sep{border:none;border-top:1px solid var(--border);margin:0.5rem 0}
+.ok{color:var(--green)} .warn{color:var(--warn)} .err{color:var(--red)}
+#no-session{font-size:0.9rem;color:var(--text2);font-style:italic}
+</style>
+</head>
+<body>
+<h1>Facilitator Dashboard — Spatial Audio Experiment</h1>
+
+<div id="no-session">Waiting for participant session to start…</div>
+
+<div id="dashboard" style="display:none">
+
+  <div class="grid">
+
+    <!-- Session info ───────────────────────────────────────────────────── -->
+    <div class="card">
+      <h3>Session</h3>
+      <div class="stat" id="f-code">—</div>
+      <div class="label">Participant code</div>
+      <hr class="sep">
+      <div>Phase: <span class="phase-pill" id="f-phase">—</span></div>
+      <div style="margin-top:0.3rem">Round: <span id="f-round">—</span></div>
+      <div style="margin-top:0.3rem;font-size:0.8rem;color:var(--text2)">
+        Fixture: <span id="f-fixture">—</span>
+      </div>
+    </div>
+
+    <!-- Tracking ───────────────────────────────────────────────────────── -->
+    <div class="card">
+      <h3>Head tracking</h3>
+      <div class="stat" id="f-frames">0</div>
+      <div class="label">Frames processed</div>
+      <hr class="sep">
+      <div>Dropped: <span id="f-dropped" class="warn">0</span></div>
+      <div style="margin-top:0.3rem">Status: <span id="f-track-status" class="ok">—</span></div>
+    </div>
+
+    <!-- Controls ───────────────────────────────────────────────────────── -->
+    <div class="card">
+      <h3>Session controls</h3>
+      <div class="btn-row">
+        <button class="btn btn-warn"  id="btn-pause"  onclick="fac.pause()">Pause</button>
+        <button class="btn btn-green" id="btn-resume" onclick="fac.resume()">Resume</button>
+        <button class="btn btn-red"   id="btn-abort"  onclick="fac.abort()">Abort</button>
+      </div>
+      <hr class="sep">
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="fac.requestStatus()">Refresh status</button>
+      </div>
+    </div>
+
+    <!-- Geometry ───────────────────────────────────────────────────────── -->
+    <div class="card">
+      <h3>Geometry</h3>
+      <table>
+        <tr><th>Screen</th><th>Bearing (°)</th><th>Distance (m)</th></tr>
+        <tr>
+          <td>Left</td>
+          <td><input type="number" id="g-L-az" value="315" min="0" max="359" step="1"></td>
+          <td><input type="number" id="g-L-dm" value="0.5" min="0.1" max="3.0" step="0.1"></td>
+        </tr>
+        <tr>
+          <td>Centre</td>
+          <td><input type="number" id="g-C-az" value="0"   min="0" max="359" step="1"></td>
+          <td><input type="number" id="g-C-dm" value="0.5" min="0.1" max="3.0" step="0.1"></td>
+        </tr>
+        <tr>
+          <td>Right</td>
+          <td><input type="number" id="g-R-az" value="45"  min="0" max="359" step="1"></td>
+          <td><input type="number" id="g-R-dm" value="0.5" min="0.1" max="3.0" step="0.1"></td>
+        </tr>
+      </table>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="fac.applyGeometry()">Apply</button>
+        <button class="btn btn-ghost"   onclick="fac.resetGeometry()">Reset defaults</button>
+      </div>
+    </div>
+
+    <!-- IR settings ────────────────────────────────────────────────────── -->
+    <div class="card">
+      <h3>IR / Mode C settings</h3>
+      <div style="margin-bottom:0.6rem">
+        <label>Wet gain (0–0.15): <span id="wet-val">0.05</span></label>
+        <input type="range" id="wet-slider" min="0" max="0.15" step="0.01" value="0.05"
+               oninput="document.getElementById('wet-val').textContent=this.value">
+      </div>
+      <div>
+        <label>IR file:</label>
+        <select id="ir-select">
+          <option value="ir_40ms.wav">ir_40ms.wav (40 ms)</option>
+          <option value="ir_80ms.wav">ir_80ms.wav (80 ms)</option>
+        </select>
+      </div>
+      <div id="ir-frozen-notice" class="warn" style="font-size:0.8rem;margin-top:0.5rem;display:none">
+        IR is frozen for this session. Changes have no effect.
+      </div>
+    </div>
+
+    <!-- Export ──────────────────────────────────────────────────────────── -->
+    <div class="card">
+      <h3>Exports</h3>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="fac.loadExports()">Refresh list</button>
+        <button class="btn btn-green"   onclick="fac.downloadAllCSV()">Download CSV</button>
+      </div>
+      <div id="export-list" style="margin-top:0.75rem;font-size:0.8rem;color:var(--text2)">
+        (click Refresh)
+      </div>
+    </div>
+
+    <!-- Event log ──────────────────────────────────────────────────────── -->
+    <div class="card wide">
+      <h3>Event log</h3>
+      <div id="event-log" class="log"></div>
+    </div>
+
+  </div>
+</div><!-- /dashboard -->
+
+<script>
+'use strict';
+
+const fac = {
+  _channel: null,
+  _status: {},
+
+  init() {
+    this._channel = new BroadcastChannel('experiment');
+    this._channel.onmessage = (e) => this._onMessage(e.data);
+    // Poll for status every 3s
+    setInterval(() => this.requestStatus(), 3000);
+    this._log('Facilitator dashboard ready');
+  },
+
+  _onMessage(data) {
+    this._log(`[${data.type}] ${JSON.stringify(data).slice(0, 120)}`);
+
+    if (data.type === 'session_start') {
+      document.getElementById('no-session').style.display = 'none';
+      document.getElementById('dashboard').style.display = '';
+      document.getElementById('f-code').textContent = data.code;
+    }
+    if (data.type === 'phase_change') {
+      document.getElementById('f-phase').textContent = data.phase;
+      document.getElementById('f-round').textContent = data.round + '/3';
+    }
+    if (data.type === 'status' && data.info) {
+      const info = data.info;
+      document.getElementById('f-code').textContent    = info.participant_code || '—';
+      document.getElementById('f-phase').textContent   = info.phase           || '—';
+      document.getElementById('f-round').textContent   = `${info.round}/3`;
+      document.getElementById('f-frames').textContent  = info.tracking_frames || 0;
+      document.getElementById('f-dropped').textContent = info.dropped_frames  || 0;
+      document.getElementById('f-fixture').textContent = info.is_fixture ? 'YES' : 'no';
+      document.getElementById('no-session').style.display  = 'none';
+      document.getElementById('dashboard').style.display = '';
+    }
+    if (data.type === 'tracking_lost') {
+      document.getElementById('f-track-status').textContent = 'LOST';
+      document.getElementById('f-track-status').className   = 'err';
+    }
+    if (data.type === 'paused') {
+      document.getElementById('f-phase').textContent = 'PAUSED';
+    }
+    if (data.type === 'complete') {
+      this._log('Session complete: ' + data.session_id);
+    }
+  },
+
+  pause()  { this._send({ type: 'pause' }); },
+  resume() { this._send({ type: 'resume' }); },
+  abort() {
+    if (confirm('Abort the session? Partial data will be saved.'))
+      this._send({ type: 'abort' });
+  },
+
+  requestStatus() { this._send({ type: 'query' }); },
+
+  applyGeometry() {
+    const bearings  = { L: +document.getElementById('g-L-az').value,
+                        C: +document.getElementById('g-C-az').value,
+                        R: +document.getElementById('g-R-az').value };
+    const distances = { L: +document.getElementById('g-L-dm').value,
+                        C: +document.getElementById('g-C-dm').value,
+                        R: +document.getElementById('g-R-dm').value };
+    this._send({ type: 'set_geometry', bearings, distances });
+    this._log(`Geometry applied: bearings=${JSON.stringify(bearings)}`);
+  },
+
+  resetGeometry() {
+    document.getElementById('g-L-az').value = 315;
+    document.getElementById('g-C-az').value = 0;
+    document.getElementById('g-R-az').value = 45;
+    ['L','C','R'].forEach(s => document.getElementById(`g-${s}-dm`).value = 0.5);
+    this.applyGeometry();
+  },
+
+  async loadExports() {
+    try {
+      const res = await fetch('/api/list-exports');
+      const data = await res.json();
+      const el = document.getElementById('export-list');
+      if (!data.files || !data.files.length) {
+        el.textContent = 'No exports found.'; return;
+      }
+      el.innerHTML = data.files.map(f =>
+        `<div>${f} <a href="#" style="color:var(--accent)" onclick="fac.downloadFile('${f}');return false">dl</a></div>`
+      ).join('');
+    } catch (e) {
+      document.getElementById('export-list').textContent = 'Error: ' + e.message;
+    }
+  },
+
+  async downloadFile(filename) {
+    const res = await fetch('/api/load', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename })
+    });
+    const data = await res.json();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+  },
+
+  async downloadAllCSV() {
+    const res = await fetch('/api/list-exports');
+    const { files } = await res.json();
+    const sessions = [];
+    for (const f of (files || [])) {
+      if (f.startsWith('consent_')) continue;
+      try {
+        const r = await fetch('/api/load', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: f })
+        });
+        sessions.push(await r.json());
+      } catch (e) { /* skip */ }
+    }
+    if (!sessions.length) { alert('No session files found.'); return; }
+    // Build CSV inline (analysis.js not loaded here — use simple version)
+    const csv = this._buildCSV(sessions);
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `experiment_export_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+  },
+
+  _buildCSV(sessions) {
+    const header = 'participant_code,session_id,is_fixture,mode,round,clip,externalisation_7pt,voice_location,screen_direction,attribution_accuracy';
+    const rows = [header];
+    for (const s of sessions) {
+      for (const r of (s.rounds || [])) {
+        const rs = r.rating_scene || {};
+        const att = r.attribution || {};
+        rows.push([s.participant_code, s.session_id, s.is_fixture ? 1 : 0,
+                   r.mode, r.round, r.clip,
+                   rs.externalisation_7pt || '',
+                   `"${(rs.voice_location || '').replace(/"/g,'""')}"`,
+                   rs.screen_direction || '',
+                   att.accuracy !== undefined ? att.accuracy.toFixed(3) : ''].join(','));
+      }
+    }
+    return rows.join('\n');
+  },
+
+  _send(data) { this._channel.postMessage(data); },
+
+  _log(msg) {
+    const el = document.getElementById('event-log');
+    if (!el) return;
+    const ts = new Date().toTimeString().slice(0,8);
+    const div = document.createElement('div');
+    div.className = 'log-entry';
+    div.textContent = `[${ts}] ${msg}`;
+    el.prepend(div);
+    // Keep log at max 100 entries
+    while (el.children.length > 100) el.removeChild(el.lastChild);
+  },
+};
+
+window.addEventListener('DOMContentLoaded', () => fac.init());
+</script>
+</body>
+</html>
