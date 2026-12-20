@@ -1,0 +1,366 @@
+{
+  "schema_version": "1.0",
+  "participant_code": "P05",
+  "session_id": "2026-12-20T04:43:28.370Z-P05",
+  "is_fixture": true,
+  "commit": "9e8a99a+audit-local",
+  "start_time": "2026-12-20T04:43:28.370Z",
+  "end_time": "2026-12-20T04:43:41.105Z",
+  "completion_state": "complete",
+  "mode_order": "CAB",
+  "clip_order": "ABC",
+  "ir_hash": "96dc2f307d90d86f2ca3955914bbfb2f6f2066d59ce0af1528a49fd678dfb138",
+  "ir_wet": 0.05,
+  "ir_selected": "ir_40ms.wav",
+  "geometry": {
+    "screen_bearings": {
+      "L": 315,
+      "C": 0,
+      "R": 45
+    },
+    "distances": {
+      "L": 0.5,
+      "C": 0.5,
+      "R": 0.5
+    },
+    "virtual_radii": {
+      "L": 1,
+      "C": 1,
+      "R": 1
+    }
+  },
+  "phases": {
+    "WELCOME": {
+      "duration_s": 0
+    },
+    "consent": {
+      "signed": true,
+      "timestamp": "2026-12-20T04:43:28.491Z"
+    },
+    "CONSENT": {
+      "duration_s": 0
+    },
+    "EQUIPMENT": {
+      "duration_s": 0
+    },
+    "WEBCAM": {
+      "duration_s": 0
+    },
+    "CALIBRATION": {
+      "duration_s": 0
+    },
+    "PRACTICE": {
+      "duration_s": 2
+    },
+    "PRE_ROUND": {
+      "duration_s": 0
+    },
+    "SCENE": {
+      "duration_s": 3
+    },
+    "SCENE_Q": {
+      "duration_s": 1
+    },
+    "ATTRIBUTION": {
+      "duration_s": 6
+    },
+    "ATTRIBUTION_Q": {
+      "duration_s": 0
+    },
+    "BREAK": {
+      "duration_s": 0
+    },
+    "PREFERENCE": {
+      "duration_s": 0
+    },
+    "DEBRIEF": {
+      "duration_s": 0
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "mode": "C",
+      "clip": "A",
+      "_scene_start": "2026-12-20T04:43:30.561Z",
+      "rating_scene": {
+        "externalisation_7pt": 1,
+        "voice_location": "Inside my head",
+        "screen_direction": "Left",
+        "ratings.av_alignment": 1,
+        "ratings.stability_turning": 1,
+        "ratings.ease_following": 1,
+        "ratings.discomfort": 1,
+        "ratings.usefulness": 1,
+        "ratings.willingness": 1,
+        "ratings": {
+          "av_alignment": 1,
+          "stability_turning": 1,
+          "ease_following": 1,
+          "discomfort": 1,
+          "usefulness": 1,
+          "willingness": 1
+        },
+        "timestamp": "2026-12-20T04:43:32.008Z",
+        "target_direction": "Centre"
+      },
+      "attribution": {
+        "questions": [
+          {
+            "q_index": 0,
+            "question": "Who mentioned the database migration?",
+            "response": "L",
+            "correct": "L",
+            "correct_flag": true,
+            "response_time_ms": 300
+          },
+          {
+            "q_index": 1,
+            "question": "Who proposed the first build date?",
+            "response": "L",
+            "correct": "C",
+            "correct_flag": false,
+            "response_time_ms": 300
+          },
+          {
+            "q_index": 2,
+            "question": "Who offered to unblock the sign-off?",
+            "response": "L",
+            "correct": "R",
+            "correct_flag": false,
+            "response_time_ms": 300
+          },
+          {
+            "q_index": 3,
+            "question": "Who mentioned fourteen story points?",
+            "response": "L",
+            "correct": "L",
+            "correct_flag": true,
+            "response_time_ms": 300
+          },
+          {
+            "q_index": 4,
+            "question": "Who asked for a review of the endpoint spec?",
+            "response": "L",
+            "correct": "R",
+            "correct_flag": false,
+            "response_time_ms": 301
+          },
+          {
+            "q_index": 5,
+            "question": "Who said 'Let's start with the backlog'?",
+            "response": "L",
+            "correct": "C",
+            "correct_flag": false,
+            "response_time_ms": 301
+          }
+        ],
+        "accuracy": 0.3333333333333333,
+        "tracking_active": true,
+        "dropped_frames": 0,
+        "playback_drift_ms": 6781
+      }
+    },
+    {
+      "round": 2,
+      "mode": "A",
+      "clip": "B",
+      "_scene_start": "2026-12-20T04:43:34.099Z",
+      "rating_scene": {
+        "externalisation_7pt": 1,
+        "voice_location": "Inside my head",
+        "screen_direction": "Left",
+        "ratings.av_alignment": 1,
+        "ratings.stability_turning": 1,
+        "ratings.ease_following": 1,
+        "ratings.discomfort": 1,
+        "ratings.usefulness": 1,
+        "ratings.willingness": 1,
+        "ratings": {
+          "av_alignment": 1,
+          "stability_turning": 1,
+          "ease_following": 1,
+          "discomfort": 1,
+          "usefulness": 1,
+          "willingness": 1
+        },
+        "timestamp": "2026-12-20T04:43:35.540Z",
+        "target_direction": "Centre"
+      },
+      "attribution": {
+        "questions": [
+          {
+            "q_index": 0,
+            "question": "Who mentioned twelve dropouts?",
+            "response": "L",
+            "correct": "L",
+            "correct_flag": true,
+            "response_time_ms": 232
+          },
+          {
+            "q_index": 1,
+            "question": "Who said the deadline is the fourteenth?",
+            "response": "L",
+            "correct": "C",
+            "correct_flag": false,
+            "response_time_ms": 233
+          },
+          {
+            "q_index": 2,
+            "question": "Who offered to run the sensitivity models?",
+            "response": "L",
+            "correct": "R",
+            "correct_flag": false,
+            "response_time_ms": 233
+          },
+          {
+            "q_index": 3,
+            "question": "Who suggested a sensitivity analysis before submission?",
+            "response": "L",
+            "correct": "L",
+            "correct_flag": true,
+            "response_time_ms": 233
+          },
+          {
+            "q_index": 4,
+            "question": "Who said 'mostly in the first condition'?",
+            "response": "L",
+            "correct": "C",
+            "correct_flag": false,
+            "response_time_ms": 233
+          },
+          {
+            "q_index": 5,
+            "question": "Who said we need the cleaned data set?",
+            "response": "L",
+            "correct": "R",
+            "correct_flag": false,
+            "response_time_ms": 233
+          }
+        ],
+        "accuracy": 0.3333333333333333,
+        "tracking_active": true,
+        "dropped_frames": 0,
+        "playback_drift_ms": 6781
+      }
+    },
+    {
+      "round": 3,
+      "mode": "B",
+      "clip": "C",
+      "_scene_start": "2026-12-20T04:43:37.573Z",
+      "rating_scene": {
+        "externalisation_7pt": 1,
+        "voice_location": "Inside my head",
+        "screen_direction": "Left",
+        "ratings.av_alignment": 1,
+        "ratings.stability_turning": 1,
+        "ratings.ease_following": 1,
+        "ratings.discomfort": 1,
+        "ratings.usefulness": 1,
+        "ratings.willingness": 1,
+        "ratings": {
+          "av_alignment": 1,
+          "stability_turning": 1,
+          "ease_following": 1,
+          "discomfort": 1,
+          "usefulness": 1,
+          "willingness": 1
+        },
+        "timestamp": "2026-12-20T04:43:39.041Z",
+        "target_direction": "Centre"
+      },
+      "attribution": {
+        "questions": [
+          {
+            "q_index": 0,
+            "question": "Who said the press kit goes out Friday?",
+            "response": "L",
+            "correct": "R",
+            "correct_flag": false,
+            "response_time_ms": 111
+          },
+          {
+            "q_index": 1,
+            "question": "Who said legal hasn't cleared the tagline?",
+            "response": "L",
+            "correct": "L",
+            "correct_flag": true,
+            "response_time_ms": 111
+          },
+          {
+            "q_index": 2,
+            "question": "Who mentioned the banner assets were ready?",
+            "response": "L",
+            "correct": "C",
+            "correct_flag": false,
+            "response_time_ms": 112
+          },
+          {
+            "q_index": 3,
+            "question": "Who will escalate if legal is not done by Wednesday?",
+            "response": "L",
+            "correct": "R",
+            "correct_flag": false,
+            "response_time_ms": 112
+          },
+          {
+            "q_index": 4,
+            "question": "Who said the social assets are done?",
+            "response": "L",
+            "correct": "C",
+            "correct_flag": false,
+            "response_time_ms": 113
+          },
+          {
+            "q_index": 5,
+            "question": "Who will follow up with legal this afternoon?",
+            "response": "L",
+            "correct": "L",
+            "correct_flag": true,
+            "response_time_ms": 113
+          }
+        ],
+        "accuracy": 0.3333333333333333,
+        "tracking_active": true,
+        "dropped_frames": 0,
+        "playback_drift_ms": 6751
+      }
+    }
+  ],
+  "preference": {
+    "by_round": "1",
+    "reasons": "",
+    "webcam_willingness": "yes",
+    "timestamp": "2026-12-20T04:43:41.057Z"
+  },
+  "tracking": {
+    "total_frames": 374,
+    "dropped_frames": 0,
+    "calibrated": true,
+    "interruptions": []
+  },
+  "_schedule_entry": {
+    "participant": 5,
+    "code": "P05",
+    "mode_order": "CAB",
+    "clip_order": "ABC",
+    "rounds": [
+      {
+        "round": 1,
+        "mode": "C",
+        "clip": "A"
+      },
+      {
+        "round": 2,
+        "mode": "A",
+        "clip": "B"
+      },
+      {
+        "round": 3,
+        "mode": "B",
+        "clip": "C"
+      }
+    ]
+  }
+}
