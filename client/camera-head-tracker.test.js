@@ -80,11 +80,11 @@ test('onHeadAngle fires with correct azimuth when FaceMesh returns landmarks', a
   });
   expect(angles[0]).toBeCloseTo(0, 1);
 
-  // Turned fully right: yaw = 45 → azimuth = 90
+  // Turned fully right: yaw = 45 → azimuth = 45 (1:1 mapping)
   faceMeshInstances[0]._fireResults({
     multiFaceLandmarks: [makeLandmarks(0.7, 0.3, 0.7)],
   });
-  expect(angles[1]).toBeCloseTo(90, 1);
+  expect(angles[1]).toBeCloseTo(45, 1);
 });
 
 // Test 4
@@ -173,10 +173,10 @@ test('calibrated at normal range then close-up yields compressed azimuth', async
   angles.length = 0;
 
   // Same head turn but close-up: IOD = 0.60  → scale = 0.30/0.60 = 0.5
-  // raw yaw = 45° → corrected = 22.5° → azimuth = 45°
+  // raw yaw = 45° → corrected = 22.5° → azimuth = 22.5° (1:1 mapping)
   faceMeshInstances[0]._fireResults({
     multiFaceLandmarks: [makeLandmarks(0.7, 0.3, 0.7, 0.2, 0.8)],
   });
 
-  expect(angles[0]).toBeCloseTo(45, 1);  // not the raw 90° azimuth
+  expect(angles[0]).toBeCloseTo(22.5, 1);  // not the raw 45° azimuth
 });

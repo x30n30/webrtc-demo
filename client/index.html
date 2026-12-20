@@ -897,14 +897,14 @@
       if (count === 0) {
         lobbyStatusEl.className = 'open';
         lobbyStatusEl.textContent = "Room is empty — you'll be first";
-      } else if (count < 3) {
+      } else if (count < 4) {
         lobbyStatusEl.className = 'waiting';
-        lobbyStatusEl.textContent = `${count}/3 — ${names.join(', ')} waiting`;
+        lobbyStatusEl.textContent = `${count}/4 — ${names.join(', ')} waiting`;
       } else {
         lobbyStatusEl.className = 'full';
-        lobbyStatusEl.textContent = 'Room is full (3/3)';
+        lobbyStatusEl.textContent = 'Room is full (4/4)';
       }
-      lobbyJoinBtn.disabled = count >= 3;
+      lobbyJoinBtn.disabled = count >= 4;
     }
 
     function renderRoomsList(rooms) {
@@ -915,7 +915,7 @@
       }
       listEl.innerHTML = rooms.map(r => {
         const countLabel = `${r.count} peer${r.count !== 1 ? 's' : ''}${r.names.length ? ' — ' + r.names.join(', ') : ''}`;
-        const disabled = r.count >= 3 ? 'disabled' : '';
+        const disabled = r.count >= 4 ? 'disabled' : '';
         return `<div class="room-row">
           <span class="rr-name">${r.name}</span>
           <span class="rr-count">${countLabel}</span>

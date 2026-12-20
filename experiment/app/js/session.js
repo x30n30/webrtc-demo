@@ -46,7 +46,7 @@ const TIMINGS_MIN = {
   DEBRIEF:     2,
 };
 
-const COMMIT = 'a8e1a8e';   // updated by setup_assets.py if needed
+const COMMIT = '9e8a99a+audit-local';   // updated by setup_assets.py if needed
 
 // ── SessionManager ─────────────────────────────────────────────────────────
 
@@ -180,6 +180,18 @@ class SessionManager {
       this._session.tracking.calibrated = ok;
       this._storage.saveSession(this._session);
     }
+    if (this._recovery) {
+      this._recovery = false;
+      const round = this._session.rounds[this._currentRound - 1];
+      // Restore any questionnaire answers saved before the reload
+      if (round?._pending_q) this._qAnswers = { ...round._pending_q };
+      if (round?.rating_scene && !round.attribution) {
+        this.goTo(PHASE.ATTRIBUTION);
+      } else {
+        this.goTo(this._currentRound === 3 ? (this._session.preference ? PHASE.DEBRIEF : PHASE.PREFERENCE) : PHASE.PRE_ROUND);
+      }
+      return;
+    }
     this.goTo(PHASE.PRACTICE);
   }
 
@@ -195,7 +207,7 @@ class SessionManager {
     const clip = this._session.clip_order[this._currentRound - 1];
 
     // Reconfigure audio engine for this round's concealed mode
-    this._configureAudioMode(mode);
+    // The UI awaits configuration after creating each playback engine.
 
     this.goTo(PHASE.SCENE);
   }
@@ -214,7 +226,7 @@ class SessionManager {
     if (this._paused) return;
     this._paused = true;
     this._prevPhase = this._phase;
-    this._stimuli.stop();
+    this._eng?._ctx?.suspend();
     this._phase = PHASE.PAUSED;
     this._showScreen('screen-paused');
     this._broadcast({ type: 'paused', prev_phase: this._prevPhase });
@@ -225,6 +237,7 @@ class SessionManager {
   resume() {
     if (!this._paused) return;
     this._paused = false;
+    this._eng?._ctx?.resume();
     this._phase = this._prevPhase;
     this._showScreen(this._phaseToScreen(this._phase));
     this._broadcast({ type: 'resumed', phase: this._phase });
@@ -232,12 +245,12 @@ class SessionManager {
 
   abort(reason = 'facilitator') {
     this._aborted = true;
-    this._stimuli.stop();
+    this._eng?.close();
+    this._stimuli?.stop();
     this._session.completion_state = 'aborted';
     this._session.end_time = new Date().toISOString();
     this._session.abort_reason = reason;
-    this._storage.flushToServer(this._session);
-    this._storage.clearSession();
+    this._finishSave();
     this._showScreen('screen-aborted');
     this._broadcast({ type: 'aborted', reason });
   }
@@ -246,6 +259,13 @@ class SessionManager {
 
   setAnswer(key, value) {
     this._qAnswers[key] = value;
+    // Persist immediately so a reload can restore in-progress answers
+    if (this._session && this._currentRound > 0) {
+      const round = this._currentRoundObj();
+      if (!round._pending_q) round._pending_q = {};
+      round._pending_q[key] = value;
+      this._storage.saveSession(this._session);
+    }
   }
 
   submitSceneQuestionnaire() {
@@ -255,6 +275,7 @@ class SessionManager {
       timestamp: new Date().toISOString(),
       target_direction: this._currentTargetDirection(),
     };
+    delete round._pending_q;
     this._storage.saveSession(this._session);
     this.goTo(PHASE.ATTRIBUTION);
   }
@@ -264,8 +285,8 @@ class SessionManager {
     const qs = round._pending_questions || [];
     const clip = this._session.clip_order[this._currentRound - 1];
 
-    // Score responses
-    const responses = qs.map(q => this._qAnswers[`q_${q.q_index}`] || 'U');
+    // Score responses; use 'MISSED' (not 'U') for unanswered questions
+    const responses = qs.map(q => this._qAnswers[`q_${q.q_index}`] ?? 'MISSED');
     const scored = this._analysis.scoreAttribution(responses, clip, this._scripts);
 
     round.attribution = {
@@ -284,6 +305,7 @@ class SessionManager {
     };
 
     delete round._pending_questions;
+    delete round._pending_q;
     delete round._playback_dropped;
     delete round._playback_drift;
 
@@ -349,7 +371,7 @@ class SessionManager {
 
     if (mode === 'C' && this._manifest.ir.selected) {
       await this._eng.loadIR(`/assets/${this._manifest.ir.selected}`);
-      this._eng.setWetGain(this._manifest.ir.wet_gain || 0.05);
+      this._eng.setWetGain(this._manifest.ir.wet_gain ?? 0.05);
     }
   }
 
@@ -363,6 +385,7 @@ class SessionManager {
       ? await this._stimuli.playRatingScene()
       : { drift_ms: 0, dropped_frames: 0 };
 
+    if (this._aborted) return;
     round._playback_drift   = result.drift_ms;
     round._playback_dropped = result.dropped_frames;
     this._session.tracking.dropped_frames += result.dropped_frames;
@@ -385,6 +408,7 @@ class SessionManager {
       ? await this._stimuli.playClip(clip)
       : { drift_ms: 0, dropped_frames: 0 };
 
+    if (this._aborted) return;
     round._playback_drift   = result.drift_ms;
     round._playback_dropped = result.dropped_frames;
 
@@ -416,12 +440,20 @@ class SessionManager {
   _finalise() {
     this._session.end_time = new Date().toISOString();
     this._session.completion_state = 'complete';
-    this._storage.flushToServer(this._session);
-    this._storage.clearSession();
+    this._finishSave();
     this._broadcast({ type: 'complete', session_id: this._session.session_id });
   }
 
   // ── Private: phase → screen mapping ───────────────────────────────────────
+
+  async _finishSave() {
+    this._tracker?.stop();
+    document.getElementById('webcam-video')?.srcObject?.getTracks().forEach(t => t.stop());
+    this._storage.saveSession(this._session);
+    const result = await this._storage.flushToServer(this._session);
+    if (result?.saved) this._storage.clearSession();
+    else alert('Save failed. Keep this window open and retry with Resume after restoring the local server.');
+  }
 
   _phaseToScreen(phase) {
     const map = {

@@ -7,10 +7,11 @@ const _YawEstimator = typeof require !== 'undefined'
   : YawEstimator; // browser global
 
 function yawToAzimuth(yaw) {
+  // 1:1 mapping — head rotation angle becomes listener azimuth directly.
   // yaw 0° (forward)  → azimuth   0° (sound ahead)
-  // yaw +45° (right)  → azimuth  90° (sound to right)
-  // yaw -45° (left)   → azimuth 270° (sound to left)
-  return ((yaw / 45) * 90 + 360) % 360;
+  // yaw +45° (right)  → azimuth  45° (sound shifts right)
+  // yaw -45° (left)   → azimuth 315° (sound shifts left)
+  return ((yaw + 360) % 360);
 }
 
 class CameraHeadTracker {

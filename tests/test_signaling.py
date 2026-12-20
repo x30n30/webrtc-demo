@@ -1,5 +1,5 @@
 """
-Signaling server tests — direct port of signaling.test.js (8 tests).
+Signaling server tests — current mesh protocol and lobby behaviour.
 
 Each test gets a fresh server on an OS-assigned port via the `server`
 fixture.  Real WebSocket connections are used; no mocking.
@@ -31,7 +31,7 @@ async def connect(port):
 
 
 async def next_message(ws):
-    raw = await ws.recv()
+    raw = await asyncio.wait_for(ws.recv(), timeout=3)
     return json.loads(raw)
 
 
@@ -51,10 +51,12 @@ async def test_server_starts_and_accepts_connection(server):
 
 
 # Test 2
-async def test_first_client_joining_receives_no_immediate_message(server):
+async def test_first_client_receives_welcome_and_no_peer_event(server):
     srv, port = server
     ws = await connect(port)
     await send_msg(ws, {"type": "join", "room": "test-room"})
+    welcome = await next_message(ws)
+    assert welcome["type"] == "welcome"
 
     msg = None
     try:
@@ -73,8 +75,12 @@ async def test_second_client_joining_triggers_peer_joined(server):
     ws2 = await connect(port)
 
     await send_msg(ws1, {"type": "join", "room": "room-a"})
+    welcome1 = await next_message(ws1)
+    assert welcome1["type"] == "welcome"
     pending = asyncio.create_task(next_message(ws1))
     await send_msg(ws2, {"type": "join", "room": "room-a"})
+    welcome2 = await next_message(ws2)
+    assert welcome2["type"] == "welcome"
 
     msg = await pending
     assert msg["type"] == "peer-joined"
@@ -83,20 +89,24 @@ async def test_second_client_joining_triggers_peer_joined(server):
 
 
 # Test 4
-async def test_third_client_receives_room_full(server):
+async def test_third_client_receives_two_existing_peers(server):
     srv, port = server
     ws1 = await connect(port)
     ws2 = await connect(port)
     ws3 = await connect(port)
 
     await send_msg(ws1, {"type": "join", "room": "room-b"})
+    welcome1 = await next_message(ws1)
+    assert welcome1["type"] == "welcome"
     await send_msg(ws2, {"type": "join", "room": "room-b"})
+    welcome2 = await next_message(ws2)
+    assert welcome2["type"] == "welcome"
     await next_message(ws1)  # consume peer-joined
 
-    pending = asyncio.create_task(next_message(ws3))
     await send_msg(ws3, {"type": "join", "room": "room-b"})
-    msg = await pending
-    assert msg["type"] == "room-full"
+    welcome3 = await next_message(ws3)
+    assert welcome3["type"] == "welcome"
+    assert {peer["peerId"] for peer in welcome3["peers"]} == {welcome1["peerId"], welcome2["peerId"]}
 
     await ws1.close()
     await ws2.close()
@@ -110,14 +120,18 @@ async def test_offer_forwarded_to_peer(server):
     ws2 = await connect(port)
 
     await send_msg(ws1, {"type": "join", "room": "room-c"})
+    welcome1 = await next_message(ws1)
+    assert welcome1["type"] == "welcome"
     await send_msg(ws2, {"type": "join", "room": "room-c"})
+    welcome2 = await next_message(ws2)
+    assert welcome2["type"] == "welcome"
     await next_message(ws1)  # consume peer-joined
-    await next_message(ws2)  # consume peer-info
 
     pending = asyncio.create_task(next_message(ws2))
-    await send_msg(ws1, {"type": "offer", "sdp": {"type": "offer", "sdp": "fake-sdp"}})
+    await send_msg(ws1, {"to": welcome2["peerId"], "type": "offer", "sdp": {"type": "offer", "sdp": "fake-sdp"}})
     msg = await pending
     assert msg["type"] == "offer"
+    assert msg["from"] == welcome1["peerId"]
     assert msg["sdp"]["sdp"] == "fake-sdp"
 
     await ws1.close()
@@ -131,13 +145,18 @@ async def test_answer_forwarded_to_peer(server):
     ws2 = await connect(port)
 
     await send_msg(ws1, {"type": "join", "room": "room-d"})
+    welcome1 = await next_message(ws1)
+    assert welcome1["type"] == "welcome"
     await send_msg(ws2, {"type": "join", "room": "room-d"})
+    welcome2 = await next_message(ws2)
+    assert welcome2["type"] == "welcome"
     await next_message(ws1)  # consume peer-joined
 
     pending = asyncio.create_task(next_message(ws1))
-    await send_msg(ws2, {"type": "answer", "sdp": {"type": "answer", "sdp": "fake-answer"}})
+    await send_msg(ws2, {"to": welcome1["peerId"], "type": "answer", "sdp": {"type": "answer", "sdp": "fake-answer"}})
     msg = await pending
     assert msg["type"] == "answer"
+    assert msg["from"] == welcome2["peerId"]
     assert msg["sdp"]["sdp"] == "fake-answer"
 
     await ws1.close()
@@ -151,14 +170,18 @@ async def test_ice_candidate_forwarded_to_peer(server):
     ws2 = await connect(port)
 
     await send_msg(ws1, {"type": "join", "room": "room-e"})
+    welcome1 = await next_message(ws1)
+    assert welcome1["type"] == "welcome"
     await send_msg(ws2, {"type": "join", "room": "room-e"})
+    welcome2 = await next_message(ws2)
+    assert welcome2["type"] == "welcome"
     await next_message(ws1)  # consume peer-joined
-    await next_message(ws2)  # consume peer-info
 
     pending = asyncio.create_task(next_message(ws2))
-    await send_msg(ws1, {"type": "ice-candidate", "candidate": {"candidate": "fake-ice"}})
+    await send_msg(ws1, {"to": welcome2["peerId"], "type": "ice-candidate", "candidate": {"candidate": "fake-ice"}})
     msg = await pending
     assert msg["type"] == "ice-candidate"
+    assert msg["from"] == welcome1["peerId"]
     assert msg["candidate"]["candidate"] == "fake-ice"
 
     await ws1.close()
@@ -172,7 +195,11 @@ async def test_client_disconnect_triggers_peer_left(server):
     ws2 = await connect(port)
 
     await send_msg(ws1, {"type": "join", "room": "room-f"})
+    welcome1 = await next_message(ws1)
+    assert welcome1["type"] == "welcome"
     await send_msg(ws2, {"type": "join", "room": "room-f"})
+    welcome2 = await next_message(ws2)
+    assert welcome2["type"] == "welcome"
     await next_message(ws1)  # consume peer-joined
 
     pending = asyncio.create_task(next_message(ws1))
@@ -190,6 +217,8 @@ async def test_list_rooms_returns_active_rooms(server):
     ws2 = await connect(port)
 
     await send_msg(ws1, {"type": "join", "room": "room-listed", "name": "Alice"})
+    welcome1 = await next_message(ws1)
+    assert welcome1["type"] == "welcome"
 
     pending = asyncio.create_task(next_message(ws2))
     await send_msg(ws2, {"type": "list-rooms"})
@@ -227,8 +256,12 @@ async def test_peer_joined_includes_joining_peers_name(server):
     ws2 = await connect(port)
 
     await send_msg(ws1, {"type": "join", "room": "room-g", "name": "Alice"})
+    welcome1 = await next_message(ws1)
+    assert welcome1["type"] == "welcome"
     pending = asyncio.create_task(next_message(ws1))
     await send_msg(ws2, {"type": "join", "room": "room-g", "name": "Bob"})
+    welcome2 = await next_message(ws2)
+    assert welcome2["type"] == "welcome"
 
     msg = await pending
     assert msg["type"] == "peer-joined"
@@ -261,6 +294,8 @@ async def test_peek_room_with_one_peer_returns_name(server):
     ws2 = await connect(port)
 
     await send_msg(ws1, {"type": "join", "room": "room-h", "name": "Alice"})
+    welcome1 = await next_message(ws1)
+    assert welcome1["type"] == "welcome"
 
     pending = asyncio.create_task(next_message(ws2))
     await send_msg(ws2, {"type": "peek", "room": "room-h"})
@@ -281,8 +316,12 @@ async def test_join_without_name_defaults_to_anonymous(server):
     ws2 = await connect(port)
 
     await send_msg(ws1, {"type": "join", "room": "room-i"})
+    welcome1 = await next_message(ws1)
+    assert welcome1["type"] == "welcome"
     pending = asyncio.create_task(next_message(ws1))
     await send_msg(ws2, {"type": "join", "room": "room-i"})
+    welcome2 = await next_message(ws2)
+    assert welcome2["type"] == "welcome"
 
     msg = await pending
     assert msg["type"] == "peer-joined"
@@ -300,7 +339,11 @@ async def test_clear_room_sends_room_cleared_to_peers(server):
     ws3 = await connect(port)
 
     await send_msg(ws1, {"type": "join", "room": "room-j", "name": "Alice"})
+    welcome1 = await next_message(ws1)
+    assert welcome1["type"] == "welcome"
     await send_msg(ws2, {"type": "join", "room": "room-j", "name": "Bob"})
+    welcome2 = await next_message(ws2)
+    assert welcome2["type"] == "welcome"
     await next_message(ws1)  # consume peer-joined
 
     pending = asyncio.create_task(next_message(ws1))

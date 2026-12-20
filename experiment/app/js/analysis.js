@@ -102,10 +102,11 @@ function wilsonCI(nSuccess, n, z = 1.96) {
  */
 function pairedComparison(sessions, condA, condB) {
   const pairs = [];
+  const valid = r => { const v = r.rating_scene?.externalisation_7pt; return Number.isInteger(v) && v >= 1 && v <= 7; };
   for (const session of sessions) {
     if (session.is_fixture) continue;   // exclude synthetic runs by default
-    const roundsA = (session.rounds || []).filter(r => r.mode === condA && r.rating_scene);
-    const roundsB = (session.rounds || []).filter(r => r.mode === condB && r.rating_scene);
+    const roundsA = (session.rounds || []).filter(r => r.mode === condA && valid(r));
+    const roundsB = (session.rounds || []).filter(r => r.mode === condB && valid(r));
     if (!roundsA.length || !roundsB.length) continue;
     const extA = roundsA.reduce((s, r) => s + (r.rating_scene.externalisation_7pt || 0), 0) / roundsA.length;
     const extB = roundsB.reduce((s, r) => s + (r.rating_scene.externalisation_7pt || 0), 0) / roundsB.length;

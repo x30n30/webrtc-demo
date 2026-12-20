@@ -279,10 +279,12 @@ const fac = {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ filename: f })
         });
-        sessions.push(await r.json());
+        const record = await r.json();
+        if (record.completion_state === 'complete' && record.is_fixture === false &&
+            record.session_id && !sessions.some(s => s.session_id === record.session_id)) sessions.push(record);
       } catch (e) { /* skip */ }
     }
-    if (!sessions.length) { alert('No session files found.'); return; }
+    if (!sessions.length) { alert('No completed non-fixture sessions found.'); return; }
     // Build CSV inline (analysis.js not loaded here — use simple version)
     const csv = this._buildCSV(sessions);
     const blob = new Blob([csv], { type: 'text/csv' });

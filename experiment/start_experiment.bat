@@ -14,9 +14,10 @@ if errorlevel 1 (
 )
 
 REM Run one-time asset setup if mediapipe models are missing
-if not exist "%~dp0app\assets\mediapipe\face_mesh_solution_simd.js" (
+if not exist "%~dp0app\assets\mediapipe\READY" (
     echo [setup] Downloading MediaPipe models (required once)...
     python "%~dp0setup_assets.py"
+    if errorlevel 1 exit /b 1
     echo.
 )
 

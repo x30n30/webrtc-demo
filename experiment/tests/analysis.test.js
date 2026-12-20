@@ -396,3 +396,9 @@ test('exportCSV: voice_location with comma is quoted', () => {
   // And must NOT appear unquoted
   expect(csv).not.toMatch(/,Somewhere, over there,/);
 });
+
+test('missing item inside a populated rating scene is never scored as zero', () => {
+  const missing = {mode:'A', rating_scene:{voice_location:'At the monitor'}};
+  const valid = {mode:'C', rating_scene:{externalisation_7pt:5}};
+  expect(pairedComparison([makeSession('P01',[missing,valid])], 'A','C').n_participants).toBe(0);
+});

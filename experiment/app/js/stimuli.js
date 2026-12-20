@@ -14,10 +14,16 @@
 const SLOT_LABELS = { L: 'Left',  C: 'Centre', R: 'Right' };
 const SLOT_COLORS = { L: '#4a90d9', C: '#4aaa6f', R: '#c47a3a' };
 
-// Rating scene utterances
+// Rating scene utterances (used in every round; not heard during practice)
 const RATING_SCENE = [
   { slot: 'C', url: '/assets/audio/scene_rating_utt_0.wav', duration: 8.0 },
   { slot: 'C', url: '/assets/audio/scene_rating_utt_1.wav', duration: 6.0 },
+];
+
+// Practice scene utterances — distinct files, different slots, never re-used in rounds
+const PRACTICE_SCENE = [
+  { slot: 'L', url: '/assets/audio/practice_scene_utt_0.wav', duration: 5.0 },
+  { slot: 'C', url: '/assets/audio/practice_scene_utt_1.wav', duration: 4.0 },
 ];
 
 class StimuliManager {
@@ -55,12 +61,37 @@ class StimuliManager {
     for (const utt of RATING_SCENE) {
       if (this._stopped) break;
       this._setActive(utt.slot);
+      if (utt === RATING_SCENE[1]) this._triggerTurnAnimation();
       const t0 = performance.now();
       await this._playUtterance(utt.url);
       const actual = performance.now() - t0;
       this._drift = Math.max(this._drift, Math.abs(actual - utt.duration * 1000));
-      // Simulate gentle-turn visual cue on second utterance
-      if (utt === RATING_SCENE[1]) this._triggerTurnAnimation();
+
+      await this._pause(600);
+    }
+
+    this._setActive(null);
+    this._stopAnimLoop();
+    return { drift_ms: Math.round(this._drift), dropped_frames: this._droppedFrames };
+  }
+
+  // ── Practice scene ────────────────────────────────────────────────────────
+
+  /**
+   * Play the practice scene (distinct audio, never re-used in rounds).
+   * @returns {Promise<{ drift_ms: number, dropped_frames: number }>}
+   */
+  async playPracticeScene() {
+    this._reset();
+    this._startAnimLoop();
+
+    for (const utt of PRACTICE_SCENE) {
+      if (this._stopped) break;
+      this._setActive(utt.slot);
+      const t0 = performance.now();
+      await this._playUtterance(utt.url);
+      const actual = performance.now() - t0;
+      this._drift = Math.max(this._drift, Math.abs(actual - utt.duration * 1000));
       await this._pause(600);
     }
 
@@ -238,5 +269,5 @@ class StimuliManager {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { StimuliManager, RATING_SCENE };
+  module.exports = { StimuliManager, RATING_SCENE, PRACTICE_SCENE };
 }

@@ -28,14 +28,14 @@ AUDIO_DIR = APP / "assets" / "audio"
 JS_DIR = APP / "js"
 
 MEDIAPIPE_VERSION = "0.4.1633559619"
-MEDIAPIPE_BASE = f"https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@{MEDIAPIPE_VERSION}/"
 MEDIAPIPE_FILES = [
-    "face_mesh_solution_simd.js",
-    "face_mesh_solution_simd.wasm",
-    "face_mesh_solution_packed_assets_loader.data",
-    "face_mesh_solution_packed_assets.data",
-    "face_mesh.binarypb",
+    "face_mesh.js", "face_mesh.binarypb",
+    "face_mesh_solution_packed_assets_loader.js", "face_mesh_solution_packed_assets.data",
+    "face_mesh_solution_simd_wasm_bin.js", "face_mesh_solution_simd_wasm_bin.data",
+    "face_mesh_solution_simd_wasm_bin.wasm", "face_mesh_solution_wasm_bin.js",
+    "face_mesh_solution_wasm_bin.wasm",
 ]
+BUNDLE_HASH = "a65c9a7509560f29e574c026dc6a667d2154617eb3ba0c287db02350de0c116f"
 
 CONDITIONS = ["A", "B", "C"]
 CLIP_ORDERS = ["ABC", "BCA", "CAB"]
@@ -55,18 +55,17 @@ def download_mediapipe(skip=False):
         print("[mediapipe] Skipped (--skip-mediapipe).")
         return
 
-    for fname in MEDIAPIPE_FILES:
-        dest = MEDIAPIPE_DIR / fname
-        if dest.exists():
-            print(f"  [ok] {fname} (already present)")
-            continue
-        url = MEDIAPIPE_BASE + fname
-        print(f"  [dl] {fname} ...", end="", flush=True)
-        try:
-            urllib.request.urlretrieve(url, dest)
-            print(f" {dest.stat().st_size // 1024} KB")
-        except Exception as e:
-            print(f" FAILED: {e}")
+    import tarfile
+    archive = MEDIAPIPE_DIR / "face_mesh.tgz"
+    if not archive.exists() or sha256(archive) != BUNDLE_HASH:
+        url = f"https://registry.npmjs.org/@mediapipe/face_mesh/-/face_mesh-{MEDIAPIPE_VERSION}.tgz"
+        urllib.request.urlretrieve(url, archive)
+    if sha256(archive) != BUNDLE_HASH:
+        raise ValueError("Unexpected FaceMesh archive checksum")
+    with tarfile.open(archive, "r:gz") as bundle:
+        for name in MEDIAPIPE_FILES:
+            (MEDIAPIPE_DIR / name).write_bytes(bundle.extractfile("package/" + name).read())
+    (MEDIAPIPE_DIR / "READY").write_text(BUNDLE_HASH)
 
 
 def copy_ir_files():
@@ -160,16 +159,16 @@ def main():
     download_mediapipe(skip=skip_mp)
 
     print("\n[2] IR WAV files")
-    copy_ir_files()
+    if not (APP / "assets" / "ir_40ms.wav").exists(): copy_ir_files()
 
     print("\n[3] Production JS files")
     copy_js_files()
 
     print("\n[4] Participant schedule (N=24)")
-    generate_schedule(24)
+    if not (DATA / "schedule.json").exists(): generate_schedule(24)
 
     print("\n[5] Conversation scripts")
-    copy_scripts()
+    if not (DATA / "scripts.json").exists(): copy_scripts()
 
     print("\nSetup complete.")
     print(f"  Participant : http://127.0.0.1:7373")

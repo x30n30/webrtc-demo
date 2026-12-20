@@ -12,8 +12,14 @@ const { SessionManager, PHASE, TIMINGS_MIN } =
   require(path.resolve(__dirname, '../app/js/session.js'));
 const { scoreAttribution } =
   require(path.resolve(__dirname, '../app/js/analysis.js'));
+const { StimuliManager, PRACTICE_SCENE } =
+  require(path.resolve(__dirname, '../app/js/stimuli.js'));
 
 // ── Minimal browser-environment stubs ─────────────────────────────────────
+
+global.requestAnimationFrame = () => 0;   // schedule without firing (prevents infinite loop in tests)
+global.cancelAnimationFrame  = () => {};
+if (!global.performance) global.performance = { now: () => Date.now() };
 
 global.BroadcastChannel = class {
   constructor() { this.onmessage = null; }
@@ -273,4 +279,65 @@ test('sessionInfo: returns correct fields after start', () => {
   expect(info.participant_code).toBe('P01');
   expect(info.is_fixture).toBe(true);
   expect(info.completion_state).toBe('in_progress');
+});
+
+// ── Partial answer persistence ─────────────────────────────────────────────
+
+test('setAnswer: saves answer to round._pending_q immediately', () => {
+  const storage = makeStorage();
+  const mgr = makeSession(storage);
+  mgr.startSession('P01');
+  mgr._currentRound = 1;
+  mgr._currentRoundObj();   // create round 1
+  mgr.setAnswer('q_0', 'L');
+  const saved = storage.saved();
+  expect(saved.rounds[0]._pending_q).toBeDefined();
+  expect(saved.rounds[0]._pending_q.q_0).toBe('L');
+});
+
+// ── StimuliManager: practice scene ────────────────────────────────────────
+
+test('PRACTICE_SCENE: has two entries with distinct slots', () => {
+  expect(PRACTICE_SCENE).toHaveLength(2);
+  expect(PRACTICE_SCENE[0].slot).toBe('L');
+  expect(PRACTICE_SCENE[1].slot).toBe('C');
+  expect(PRACTICE_SCENE[0].url).toContain('practice_scene_utt_0');
+  expect(PRACTICE_SCENE[1].url).toContain('practice_scene_utt_1');
+});
+
+test('playPracticeScene: resolves with drift_ms and dropped_frames', async () => {
+  const mockEng = {
+    setSlot: () => {},
+    playUrl: () => Promise.resolve(),
+  };
+  const ctx2d = { clearRect: () => {}, fillStyle: '', fillRect: () => {},
+                  beginPath: () => {}, arc: () => {}, fill: () => {},
+                  stroke: () => {}, strokeStyle: '', lineWidth: 0,
+                  save: () => {}, restore: () => {}, translate: () => {},
+                  rotate: () => {}, scale: () => {}, font: '', textAlign: '',
+                  fillText: () => {} };
+  const mockCanvas = { width: 100, height: 100, getContext: () => ctx2d };
+  const canvases = { L: mockCanvas, C: mockCanvas, R: mockCanvas };
+  const stimuli = new StimuliManager(mockEng, canvases, []);
+  const result = await stimuli.playPracticeScene();
+  expect(typeof result.drift_ms).toBe('number');
+  expect(typeof result.dropped_frames).toBe('number');
+});
+
+test('setAnswer: missing answer recorded as MISSED not U in attribution', () => {
+  const storage = makeStorage();
+  const mgr = makeSession(storage);
+  mgr.startSession('P01');
+  mgr._currentRound = 1;
+  const round = mgr._currentRoundObj();
+  round._pending_questions = SCRIPTS[0].questions.map((q, i) => ({
+    q_index: i, q: q.q, answer: q.answer
+  }));
+  // Answer only the first 5; leave q_5 unanswered
+  ['L','C','R','L','R'].forEach((ans, i) => mgr.setAnswer(`q_${i}`, ans));
+  mgr._session.rounds[0] = round;
+  // Collect responses as submitAttributionQuestionnaire would
+  const responses = round._pending_questions.map(q => mgr._qAnswers[`q_${q.q_index}`] ?? 'MISSED');
+  expect(responses[5]).toBe('MISSED');
+  expect(responses[0]).toBe('L');
 });

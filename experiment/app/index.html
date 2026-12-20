@@ -413,6 +413,7 @@
 <!-- ══════════════════════════════════════════════════════════════════════
      SCRIPTS — load production JS then app logic
 ════════════════════════════════════════════════════════════════════════ -->
+<script src="assets/mediapipe/face_mesh.js"></script>
 <script src="js/landmark-to-yaw.js"></script>
 <script src="js/spatial-audio.js"></script>
 <script src="js/camera-head-tracker.js"></script>
@@ -500,7 +501,8 @@ const app = {
     }
   },
 
-  async onStartClicked() {
+  async onStartClicked(partial = null) {
+    if (!partial && loadSessionMeta()) { alert('Resume or discard the unfinished session first.'); return; }
     const code = document.getElementById('p-code').value.trim();
     if (!code) { alert('Please enter a participant code.'); return; }
 
@@ -531,22 +533,36 @@ const app = {
       analysis:       { scoreAttribution },
     });
     await this.session.loadData();
-    this.session.startSession(code);
+    if (!this.session._schedule.some(e => e.code === code.toUpperCase())) {
+      alert('Use a participant code from the study schedule.'); return;
+    }
+    if (!partial) this.session.startSession(code);
+    else {
+      this.session._session = partial;
+      if (partial.completion_state !== 'in_progress') {
+        await this.session._finishSave();
+        location.reload();
+        return;
+      }
+      this.session._currentRound = partial.rounds.filter(r => r.rating_scene).length;
+      this.session._recovery = partial.rounds.length > 0;
+      partial.tracking.interruptions.push({ts:new Date().toISOString(),phase:'RELOAD'});
+    }
 
     // Update facilitator status
     this._updateFacStatus();
     setInterval(() => this._updateFacStatus(), 2000);
 
-    this.session.goTo('CONSENT');
+    this.session.goTo(partial?.phases?.consent?.signed ? 'EQUIPMENT' : 'CONSENT');
   },
 
   async recoverSession() {
     const partial = loadPartialSession();
     if (!partial) return;
     alert('Recovery: session resumed from last saved state.\n\n' +
-          'The session will start from the beginning of the current phase.');
+          'Submitted answers are retained. Repeat equipment checks and the unfinished task.');
     document.getElementById('p-code').value = partial.participant_code || '';
-    document.getElementById('recovery-notice').classList.add('hidden');
+    await this.onStartClicked(partial);
   },
 
   discardSession() {
@@ -561,17 +577,25 @@ const app = {
 
   async playHeadphoneCheck(side) {
     if (!this._eng) return;
-    try { await this._eng.playUrl(`/assets/audio/headphone_check_${side}.wav`); }
+    try { const ctx = this._eng._ctx;
+      const src = ctx.createBufferSource();
+      src.buffer = await this._eng.loadBuffer(`/assets/audio/headphone_check_${side}.wav`);
+      const stereo = ctx.createChannelMerger(2);
+      src.connect(stereo, 0, side === 'left' ? 0 : 1);
+      stereo.connect(ctx.destination);
+      src.start(); }
     catch (e) { console.warn('HP check failed', e); }
   },
 
   async startWebcam() {
+    if (this.session?._aborted) return;
     const video = document.getElementById('webcam-video');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
       video.srcObject = stream;
 
       this._tracker = new CameraHeadTracker({ FaceMeshClass: typeof FaceMesh !== 'undefined' ? FaceMesh : null });
+      this.session._tracker = this._tracker;
       this._tracker.onHeadAngle = (az) => {
         // Convert azimuth back to yaw for the engine
         const yaw = ((az - 360) % 360 + 360) % 360;
@@ -614,7 +638,7 @@ const app = {
   },
 
   async startPractice() {
-    // Practice uses Mode A (simplest) with clip A
+    // Practice uses Mode A with separate practice audio (not re-used in rounds)
     const pEng = new AudioEngine({ mode: 'A' });
     await pEng.init();
     const canvases = {
@@ -623,10 +647,10 @@ const app = {
       R: document.getElementById('canvas-R'),
     };
     const pStimuli = new StimuliManager(pEng, canvases, this._scripts);
-    document.getElementById('screen-pre-round').classList.add('hidden');
+    document.getElementById('screen-practice').classList.add('hidden');
     document.getElementById('screen-playback').classList.remove('hidden');
     document.getElementById('playback-label').textContent = 'Practice — answers not recorded';
-    await pStimuli.playClip('A');
+    await pStimuli.playPracticeScene();
     await pEng.close();
     document.getElementById('screen-playback').classList.add('hidden');
     document.getElementById('screen-practice').classList.remove('hidden');
@@ -641,6 +665,7 @@ const app = {
     if (answers.voice_location === 'Somewhere else' && extra)
       answers.voice_location_detail = extra;
 
+    if (answers.voice_location_detail) this.session.setAnswer('voice_location_detail', extra);
     // Map answers into session
     this.session.setAnswer('externalisation_7pt', parseInt(answers.ext, 10));
     this.session.setAnswer('voice_location',   answers.voice_location);
@@ -864,6 +889,14 @@ SessionManager.prototype.goTo = async function(phase, ...args) {
   if (phase === 'WEBCAM') {
     setTimeout(() => app.startWebcam(), 100);
   }
+  if (phase === 'SCENE_Q' || phase === 'ATTRIBUTION_Q') {
+    const scene = phase === 'SCENE_Q';
+    document.querySelectorAll((scene ? '#screen-scene-q' : '#screen-attribution-q') + ' input[type=radio]').forEach(r => r.checked = false);
+    document.getElementById(scene ? 'btn-scene-q-ok' : 'btn-attr-q-ok').disabled = true;
+    document.querySelectorAll('#screen-scene-q .selected').forEach(e=>e.classList.remove('selected'));
+    document.getElementById('somewhere-else-extra').classList.add('hidden');
+    document.getElementById('somewhere-else-text').value = '';
+  }
   if (phase === 'ATTRIBUTION_Q') {
     const round = this._currentRoundObj();
     const qs = round._pending_questions || [];
@@ -896,9 +929,10 @@ SessionManager.prototype.goTo = async function(phase, ...args) {
     // Create a fresh engine per round with correct mode
     const mode = this._session.mode_order[this._currentRound > 0 ? this._currentRound - 1 : 0];
     if (app._eng) await app._eng.close();
-    app._eng = new AudioEngine({ mode: mode || 'A', wetGain: this._manifest ? (this._manifest.ir.wet_gain || 0.05) : 0.05 });
+    app._eng = new AudioEngine({ mode: mode || 'A', wetGain: this._manifest ? (this._manifest.ir.wet_gain ?? 0.05) : 0.05 });
     await app._eng.init();
     this._eng = app._eng;
+    await this._configureAudioMode(mode);
     const st = new StimuliManager(app._eng, canvases, app._scripts || []);
     this._stimuli = st;
   }

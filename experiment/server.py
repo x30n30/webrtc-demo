@@ -8,6 +8,7 @@ Usage:  python server.py [port]
 
 import datetime
 import hashlib
+import re
 import json
 import mimetypes
 import os
@@ -107,15 +108,19 @@ class ExperimentHandler(BaseHTTPRequestHandler):
             try:
                 data = json.loads(body)
                 p_code = str(data.get("participant_code", "unknown")).replace("/", "_").replace("..", "_")
-                s_id   = str(data.get("session_id", "s"))[:20]
+                p_code = re.sub(r"[^A-Za-z0-9_-]", "_", p_code)[:64]
+                session_id = str(data.get("session_id", ""))
+                s_id = hashlib.sha256(session_id.encode()).hexdigest()[:24] if session_id else None
                 ts     = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
                 # Separate consent records
                 is_consent = data.get("record_type") == "consent"
                 prefix = "consent_" if is_consent else ""
-                filename = f"{prefix}{p_code}_{ts}.json"
+                filename = f"{prefix}{p_code}_{s_id or ts}.json"
                 out_path = EXPORTS_DIR / filename
-                with open(out_path, "w", encoding="utf-8") as f:
+                temp = out_path.with_suffix(".tmp")
+                with open(temp, "w", encoding="utf-8") as f:
                     json.dump(data, f, indent=2, ensure_ascii=False)
+                temp.replace(out_path)
                 self._send_json(200, {"saved": filename, "path": str(out_path)})
             except Exception as e:
                 self._send_json(500, {"error": str(e)})
