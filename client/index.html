@@ -404,16 +404,16 @@
     <div class="distance-ctrl">
       <label>
         <span>Distance</span>
-        <span id="distance-val">1.0 m</span>
+        <span id="distance-val">0.5 m</span>
       </label>
-      <input type="range" id="distance" min="1" max="10" value="1" step="0.1" />
+      <input type="range" id="distance" min="0.3" max="10" value="0.5" step="0.1" />
     </div>
     <div class="distance-ctrl">
       <label>
         <span>Reverb</span>
-        <span id="reverb-val">25%</span>
+        <span id="reverb-val">5%</span>
       </label>
-      <input type="range" id="reverb" min="0" max="1" value="0.25" step="0.01" />
+      <input type="range" id="reverb" min="0" max="1" value="0.05" step="0.01" />
     </div>
     <div class="tile">
       <canvas id="viz-mouse" width="200" height="200"></canvas>
@@ -447,7 +447,7 @@
   </div><!-- /#app -->
 
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js" crossorigin="anonymous"></script>
-  <script src="spatial-audio.js"></script>
+  <script src="spatial-audio.js?v=near40"></script>
   <script src="landmark-to-yaw.js"></script>
   <script src="camera-head-tracker.js"></script>
   <script src="head-tracker.js"></script>
@@ -575,8 +575,10 @@
     const roomViz        = new RoomViz(document.getElementById('room-viz'));
 
     let demoSourceAzimuth = 0;
+    let demoDistance = Number(distanceEl.value);
     roomViz.onPositionChange = (az, dist) => {
       demoSourceAzimuth = az;
+      demoDistance = dist;
       spatialAudio.setSourcePosition(az, dist);
     };
 
@@ -591,7 +593,7 @@
     let mouseAzimuth    = 0;
     let cameraAzimuth   = 0;
     let remoteAzimuth   = 0;
-    let currentDistance = 1;
+    let currentDistance = Number(distanceEl.value);
 
     // Mouse → vizMouse only (reference)
     mouseTracker.onHeadAngle = (az) => {
@@ -626,6 +628,7 @@
     // Distance slider affects all audio instances and visualisations
     distanceEl.addEventListener('input', () => {
       currentDistance = parseFloat(distanceEl.value);
+      demoDistance = currentDistance;
       distanceVal.textContent = `${currentDistance.toFixed(1)} m`;
       vizMouse.update(mouseAzimuth, currentDistance);
       vizCamera.update(cameraAzimuth, currentDistance);
@@ -635,9 +638,9 @@
     });
 
     // Initial draws
-    vizMouse.update(0, 1);
-    vizCamera.update(0, 1);
-    vizRemote.update(0, 1);
+    vizMouse.update(0, currentDistance);
+    vizCamera.update(0, currentDistance);
+    vizRemote.update(0, currentDistance);
 
     let client = null;
     let currentName = '';
@@ -808,7 +811,8 @@
 
     filePlayBtn.addEventListener('click', async () => {
       if (!fileAttached) {
-        spatialAudio.attachElement(fileVideo);
+        await spatialAudio.attachElement(fileVideo);
+        spatialAudio.setSourcePosition(demoSourceAzimuth, demoDistance);
         fileAttached = true;
       }
       await fileVideo.play();

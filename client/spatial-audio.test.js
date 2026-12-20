@@ -41,35 +41,15 @@ class MockConvolverNode extends MockAudioNode {
   }
 }
 
-// Minimal AudioBuffer stub returned by OfflineAudioContext.startRendering()
 class MockAudioBuffer {}
-
-// OfflineAudioContext resolves immediately with a MockAudioBuffer.
-class MockOfflineAudioContext {
-  constructor(channels, length, sampleRate) {
-    this._channels   = channels;
-    this._length     = length;
-    this._sampleRate = sampleRate;
-    this._src        = null;
-  }
-  createBuffer(ch, len, sr) {
-    const buf = { _ch: ch, _len: len, _sr: sr, _data: [] };
-    for (let i = 0; i < ch; i++) buf._data.push(new Float32Array(len));
-    buf.getChannelData = (c) => buf._data[c];
-    return buf;
-  }
-  createBufferSource() {
-    const src = { buffer: null, connect() {}, start() {} };
-    this._src = src;
-    return src;
-  }
-  get destination() { return {}; }
-  startRendering() { return Promise.resolve(new MockAudioBuffer()); }
-}
 
 let audioContextInstances = [];
 
 class MockAudioContext {
+  async decodeAudioData(bytes) {
+    this.ir = Buffer.from(bytes);
+    return new MockAudioBuffer();
+  }
   constructor() {
     this.destination = new MockAudioNode();
     this.listener = {
@@ -121,7 +101,7 @@ class MockMediaStream {
 }
 
 global.AudioContext          = MockAudioContext;
-global.OfflineAudioContext   = MockOfflineAudioContext;
+
 global.MediaStream           = MockMediaStream;
 
 // ── Module under test ──────────────────────────────────────────────────────
@@ -171,12 +151,12 @@ test('attachTrack wires panner → convolver → wetGain → destination', async
 });
 
 // Test 3
-test('default reverbMix=0.25 sets dryGain=0.75, wetGain=0.25', async () => {
+test('default reverbMix=0.05 sets dryGain=0.95, wetGain=0.05', async () => {
   const sa  = await makeAttached();
   const ctx = audioContextInstances[0];
 
-  expect(ctx._gainNodes[0].gain.value).toBeCloseTo(0.75, 5); // dry
-  expect(ctx._gainNodes[1].gain.value).toBeCloseTo(0.25, 5); // wet
+  expect(ctx._gainNodes[0].gain.value).toBeCloseTo(0.95, 5); // dry
+  expect(ctx._gainNodes[1].gain.value).toBeCloseTo(0.05, 5); // wet
 });
 
 // Test 4
@@ -332,4 +312,25 @@ test('setListenerOrientation(90) points listener right: forwardX≈1, forwardZ�
   const { listener } = audioContextInstances[0];
   expect(listener.forwardX.value).toBeCloseTo(1, 5);
   expect(listener.forwardZ.value).toBeCloseTo(0, 5);
+});
+
+test('live defaults use the study WAV and half-metre position', async () => {
+  const sa = await makeAttached();
+  const wav = require('fs').readFileSync(__dirname + '/../experiment/app/assets/ir_40ms.wav');
+  expect(sa._ctx.ir.equals(wav)).toBe(true);
+  expect(sa._panner.positionZ.value).toBeCloseTo(-0.5);
+  sa.setSourcePosition(90, 0.3);
+  expect(sa._panner.positionX.value).toBeCloseTo(0.3);
+});
+
+test('direct speech survives a failed IR decode', async () => {
+  const sa = new SpatialAudio();
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    sa._buildRoomIR = async () => { throw Error('decode'); };
+    await sa.attachTrack(new MockMediaStreamTrack('audio'));
+    sa.setReverbMix(0.5);
+    expect(sa._dryGain.gain.value).toBe(1);
+    expect(warn).toHaveBeenCalled();
+  } finally { warn.mockRestore(); }
 });
