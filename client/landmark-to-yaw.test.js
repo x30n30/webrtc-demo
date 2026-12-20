@@ -18,12 +18,12 @@ test('forward-facing landmarks return yaw ≈ 0°', () => {
   expect(landmarkToYaw(makeLandmarks(0.5, 0.3, 0.7))).toBeCloseTo(0, 5);
 });
 
-test('nose shifted right of centre returns positive yaw', () => {
-  expect(landmarkToYaw(makeLandmarks(0.6, 0.3, 0.7))).toBeGreaterThan(0);
+test('nose shifted right of centre returns negative yaw', () => {
+  expect(landmarkToYaw(makeLandmarks(0.6, 0.3, 0.7))).toBeLessThan(0);
 });
 
-test('nose shifted left of centre returns negative yaw', () => {
-  expect(landmarkToYaw(makeLandmarks(0.4, 0.3, 0.7))).toBeLessThan(0);
+test('nose shifted left of centre returns positive yaw', () => {
+  expect(landmarkToYaw(makeLandmarks(0.4, 0.3, 0.7))).toBeGreaterThan(0);
 });
 
 test('returns 0 when left and right edges are coincident (degenerate)', () => {
@@ -31,8 +31,8 @@ test('returns 0 when left and right edges are coincident (degenerate)', () => {
 });
 
 test('yaw is clamped to ±45°', () => {
-  expect(landmarkToYaw(makeLandmarks(0.95, 0.3, 0.7))).toBe(45);
-  expect(landmarkToYaw(makeLandmarks(0.05, 0.3, 0.7))).toBe(-45);
+  expect(landmarkToYaw(makeLandmarks(0.95, 0.3, 0.7))).toBe(-45);
+  expect(landmarkToYaw(makeLandmarks(0.05, 0.3, 0.7))).toBe(45);
 });
 
 // ── YawEstimator — close-up calibration ───────────────────────────────────
@@ -96,4 +96,13 @@ test('estimate() result is clamped to ±45° even after amplification', () => {
   // yaw that would go way past 45° without clamping
   const corrYaw = est.estimate(makeLandmarks(0.6, 0.3, 0.7, 0.35, 0.65));
   expect(Math.abs(corrYaw)).toBeLessThanOrEqual(45);
+});
+
+test.each([false,true])('physical right is positive and left negative, mirrored=%s', mirrored => {
+  const est = new YawEstimator();
+  est.calibrate(makeLandmarks(0.5, 0.3, 0.7));
+  for (const sign of [-1, 0, 1]) {
+    const nose = 0.5 + (mirrored ? 1 : -1) * sign * 0.1;
+    expect(est.estimate(makeLandmarks(nose, 0.3, 0.7), mirrored)).toBeCloseTo(sign * 22.5);
+  }
 });

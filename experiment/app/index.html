@@ -153,6 +153,8 @@
     <div id="webcam-wrap" style="margin:1rem auto">
       <video id="webcam-video-cal" autoplay muted playsinline style="width:240px;height:180px;border-radius:8px;transform:scaleX(-1)"></video>
     </div>
+    <label><input id="invert-yaw" type="checkbox" autocomplete="off"> Invert head tracking</label>
+    <p>Turn right. If yaw becomes negative, change this setting. Face forward again before calibration.</p>
     <div id="cal-status" class="track-warn">Not calibrated</div>
     <div class="btn-row" style="justify-content:center;margin-top:1.5rem">
       <button class="btn btn-primary" onclick="app.calibrate()">Calibrate</button>
@@ -414,9 +416,9 @@
      SCRIPTS — load production JS then app logic
 ════════════════════════════════════════════════════════════════════════ -->
 <script src="assets/mediapipe/face_mesh.js"></script>
-<script src="js/landmark-to-yaw.js"></script>
+<script src="js/landmark-to-yaw.js?v=yaw2"></script>
 <script src="js/spatial-audio.js"></script>
-<script src="js/camera-head-tracker.js"></script>
+<script src="js/camera-head-tracker.js?v=yaw2"></script>
 <script src="js/audio-engine.js"></script>
 <script src="js/displays.js"></script>
 <script src="js/stimuli.js"></script>
@@ -617,6 +619,14 @@ const app = {
 
       this._tracker = new CameraHeadTracker({ FaceMeshClass: typeof FaceMesh !== 'undefined' ? FaceMesh : null });
       this.session._tracker = this._tracker;
+      const invert = document.getElementById('invert-yaw');
+      const tracking = this.session._session.tracking;
+      invert.checked = tracking.mirrored_input === true;
+      invert.onchange = () => {
+        this._tracker.mirroredInput = invert.checked;
+        tracking.mirrored_input = invert.checked;
+      };
+      invert.onchange();
       this._tracker.onHeadAngle = (az) => {
         // Convert azimuth back to yaw for the engine
         const yaw = ((az - 360) % 360 + 360) % 360;

@@ -21,7 +21,7 @@ def _x(landmark) -> float:
         return landmark["x"]
 
 
-def landmark_to_yaw(landmarks) -> float:
+def landmark_to_yaw(landmarks, mirrored_input=False) -> float:
     nose  = landmarks[4]
     left  = landmarks[234]
     right = landmarks[454]
@@ -33,5 +33,7 @@ def landmark_to_yaw(landmarks) -> float:
         return 0.0
 
     normalized = (_x(nose) - center_x) / half_width
+    if not mirrored_input:
+        normalized = -normalized
     clamped    = max(-1.0, min(1.0, normalized))
     return clamped * 45.0

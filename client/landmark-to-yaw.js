@@ -9,10 +9,10 @@
  *   263 — right eye outer corner (used by YawEstimator for IOD)
  *
  * Returns yaw in degrees, clamped to ±45°.
- * Positive = nose shifted right in the camera image (head turned right
- * in a standard mirrored-preview webcam).
+ * Positive means the listener turns right. Facing a camera, their nose
+ * moves towards image left. CSS preview transforms do not affect pixels.
  */
-function landmarkToYaw(landmarks) {
+function landmarkToYaw(landmarks, mirroredInput = false) {
   const nose  = landmarks[4];
   const left  = landmarks[234];
   const right = landmarks[454];
@@ -24,7 +24,7 @@ function landmarkToYaw(landmarks) {
 
   const normalized = (nose.x - centerX) / halfWidth;
   const clamped    = Math.max(-1, Math.min(1, normalized));
-  return clamped * 45;
+  return clamped === 0 ? 0 : clamped * (mirroredInput ? 45 : -45);
 }
 
 /**
@@ -61,8 +61,8 @@ class YawEstimator {
    * @param {Array} landmarks  MediaPipe FaceMesh landmark array.
    * @returns {number}
    */
-  estimate(landmarks) {
-    const raw = landmarkToYaw(landmarks);
+  estimate(landmarks, mirroredInput = false) {
+    const raw = landmarkToYaw(landmarks, mirroredInput);
     if (this.baselineIod === null) return raw;
 
     const le = landmarks[33];

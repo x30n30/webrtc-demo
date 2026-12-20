@@ -420,6 +420,7 @@
       <span class="hint">mouse — active (M3)</span>
     </div>
     <div class="tile">
+      <label class="hint"><input type="checkbox" id="invert-yaw" autocomplete="off"> Invert head tracking</label>
       <canvas id="viz-camera" width="200" height="200"></canvas>
       <span class="hint">you — <span id="face-status">no face</span></span>
     </div>
@@ -448,8 +449,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js" crossorigin="anonymous"></script>
   <script src="spatial-audio.js?v=near40"></script>
-  <script src="landmark-to-yaw.js"></script>
-  <script src="camera-head-tracker.js"></script>
+  <script src="landmark-to-yaw.js?v=yaw2"></script>
+  <script src="camera-head-tracker.js?v=yaw2"></script>
   <script src="head-tracker.js"></script>
   <script src="spatial-viz.js"></script>
   <script src="room-viz.js"></script>
@@ -606,11 +607,14 @@
     const faceStatusEl       = document.getElementById('face-status');
     const remoteFaceStatusEl = document.getElementById('remote-face-status');
 
+    function signedYaw(az) {
+      return Math.round(az > 180 ? az - 360 : az);
+    }
     cameraTracker.onHeadAngle = (az) => {
       cameraAzimuth = az;
       vizCamera.update(az, currentDistance);
       faceStatusEl.textContent = cameraTracker.isCalibrated
-        ? `${Math.round(az)}° (cal)` : `${Math.round(az)}°`;
+        ? `${signedYaw(az)}° (cal)` : `${signedYaw(az)}°`;
       roomViz.setLocalAzimuth(az);
       if (client) client.sendData({ azimuth: az });
       spatialAudio.setListenerOrientation(az);
@@ -777,6 +781,12 @@
     const fileStatusEl  = document.getElementById('file-status');
 
     const fileTracker = new CameraHeadTracker();
+    const invertYaw = document.getElementById('invert-yaw');
+    function applyCameraDirection() {
+      cameraTracker.mirroredInput = fileTracker.mirroredInput = invertYaw.checked;
+    }
+    invertYaw.addEventListener('change', applyCameraDirection);
+    applyCameraDirection();
     let fileAttached  = false;
     let fileTracking  = false;
 
@@ -862,7 +872,7 @@
     fileTracker.onHeadAngle = (az) => {
       cameraAzimuth = az;
       vizCamera.update(az, currentDistance);
-      faceStatusEl.textContent = `${Math.round(az)}° (file)`;
+      faceStatusEl.textContent = `${signedYaw(az)}° (file)`;
       roomViz.setLocalAzimuth(az);
       spatialAudio.setListenerOrientation(az);
     };

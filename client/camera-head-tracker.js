@@ -9,8 +9,8 @@ const _YawEstimator = typeof require !== 'undefined'
 function yawToAzimuth(yaw) {
   // 1:1 mapping — head rotation angle becomes listener azimuth directly.
   // yaw 0° (forward)  → azimuth   0° (sound ahead)
-  // yaw +45° (right)  → azimuth  45° (sound shifts right)
-  // yaw -45° (left)   → azimuth 315° (sound shifts left)
+  // yaw +45° (right)  → azimuth  45° (centre source moves left)
+  // yaw -45° (left)   → azimuth 315° (centre source moves right)
   return ((yaw + 360) % 360);
 }
 
@@ -29,6 +29,7 @@ class CameraHeadTracker {
     this._running          = false;
     this._processing       = false;
     this._lastLandmarks    = null;
+    this.mirroredInput = false;
     this._estimator        = new _YawEstimator();
     this.onHeadAngle       = null;
   }
@@ -44,6 +45,7 @@ class CameraHeadTracker {
     });
 
     this._faceMesh.setOptions({
+      selfieMode: false,
       maxNumFaces: 1,
       refineLandmarks: false,
       minDetectionConfidence: 0.5,
@@ -53,7 +55,7 @@ class CameraHeadTracker {
     this._faceMesh.onResults((results) => {
       if (!results.multiFaceLandmarks || !results.multiFaceLandmarks[0]) return;
       this._lastLandmarks = results.multiFaceLandmarks[0];
-      const yaw     = this._estimator.estimate(this._lastLandmarks);
+      const yaw     = this._estimator.estimate(this._lastLandmarks, this.mirroredInput);
       const azimuth = yawToAzimuth(yaw);
       if (this.onHeadAngle) this.onHeadAngle(azimuth);
     });

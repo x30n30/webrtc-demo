@@ -23,15 +23,15 @@ def test_forward_facing_returns_yaw_0():
 
 
 # Test 2
-def test_nose_right_of_centre_returns_positive_yaw():
+def test_nose_right_of_centre_returns_negative_yaw():
     lm = make_landmarks(0.6, 0.3, 0.7)
-    assert landmark_to_yaw(lm) > 0
+    assert landmark_to_yaw(lm) < 0
 
 
 # Test 3
-def test_nose_left_of_centre_returns_negative_yaw():
+def test_nose_left_of_centre_returns_positive_yaw():
     lm = make_landmarks(0.4, 0.3, 0.7)
-    assert landmark_to_yaw(lm) < 0
+    assert landmark_to_yaw(lm) > 0
 
 
 # Test 4
@@ -43,7 +43,7 @@ def test_degenerate_coincident_edges_returns_0():
 # Test 5
 def test_yaw_is_clamped_to_plus_minus_45():
     lm_right = make_landmarks(0.95, 0.3, 0.7)
-    assert landmark_to_yaw(lm_right) == pytest.approx(45.0)
+    assert landmark_to_yaw(lm_right) == pytest.approx(-45.0)
 
     lm_left = make_landmarks(0.05, 0.3, 0.7)
-    assert landmark_to_yaw(lm_left) == pytest.approx(-45.0)
+    assert landmark_to_yaw(lm_left) == pytest.approx(45.0)

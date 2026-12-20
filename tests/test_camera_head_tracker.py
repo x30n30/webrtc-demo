@@ -126,7 +126,7 @@ def test_on_head_angle_fires_with_correct_azimuth():
     assert angles[0] == pytest.approx(0.0, abs=0.1)
 
     # Turned fully right: yaw = 45 → azimuth = 90
-    fm._result = MockResult(make_landmarks(0.7, 0.3, 0.7))
+    fm._result = MockResult(make_landmarks(0.3, 0.3, 0.7))
     tracker._tick(None)
     assert angles[1] == pytest.approx(90.0, abs=0.1)
 
